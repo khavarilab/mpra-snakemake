@@ -1,0 +1,20 @@
+$schema: "http://json-schema.org/draft-06/schema#"
+
+description: an entry in the sample sheet
+properties:
+  Sample:
+    type: string
+    description: full sample name found in the prefix of fastq files
+  ID:
+    type: string
+    description: short name of the sample name
+  Index1:
+    type: string
+  Index2:
+    type: string
+
+required:
+  - Sample
+  - ID
+  - Index1
+  - Index2
