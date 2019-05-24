@@ -51,17 +51,7 @@ rule all:
     run:
         print("hello world! we did it!")
 
-# def get_r1_fq(wildcards):
 
-    
-
-
-#     fq_prefix = os.path.join("raw/", wildcards.sample)
-#     suffix_match = ".*_" + wildcards.suffix + ".*\.fastq\.gz"
-#     print(suffix_match)
-#     fq_file = glob(fq_prefix + "{suffix, *_suf*.fastq.gz}".format(suff )).suffix[0]
-#     print(fq_suffix)
-#     return fq_prefix + fq_suffix
 
 rule get_process_stats:
     input:
@@ -117,11 +107,30 @@ rule trim_reads:
 #         "--length {params.umi_len} --end {params.umi_end} --index {params.umi_idx} "
 #         "{input} {output}"
 
+def get_fqs(wildcards):
+
+
+    fq_prefix = os.path.join("reads/", wildcards.sample)
+    suffix = glob_wildcards(fq_prefix + "{suffix, .*R1.*}.fastq.gz")
+    if len(suffix.suffix) == 0:
+        return {'read1': fq_prefix + "_R1.fastq.gz",
+                'index1': fq_prefix + "_I1.fastq.gz",
+                'index2': fq_prefix + "_I2.fastq.gz"}
+    else :
+        return {'read1': fq_prefix + suffix.suffix[0] + ".fastq.gz",
+                'index1': fq_prefix + re.sub("R1", "I1", suffix.suffix[0]) + ".fastq.gz",
+                'index2': fq_prefix + re.sub("R1", "I2", suffix.suffix[0]) + ".fastq.gz"}
+
+
+#     suffix_match = ".*_" + wildcards.suffix + ".*\.fastq\.gz"
+#     print(suffix_match)
+#     fq_file = glob(fq_prefix + "{suffix, *_suf*.fastq.gz}".format(suff )).suffix[0]
+#     print(fq_suffix)
+#     return fq_prefix + fq_suffix
+
+
 rule extract_umi_from_index:
-    input:
-        idx1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I1*.fastq.gz"),
-        idx2=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I2*.fastq.gz"),
-        read=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_R1*.fastq.gz"),
+    input: unpack(get_fqs)
     output:
         temp("reads/umi/{sample}.fastq.gz")
     params:
@@ -129,8 +138,8 @@ rule extract_umi_from_index:
         umi_end = config['umi']['position']
     shell:
         "python3 ~/Projects/MPRA/extract_umi.py "
-        "--length {params.umi_len} --end 3 --index_file {input.idx2} "
-        "{input.read} {output}"
+        "--length {params.umi_len} --end 3 --index_file {input.index2} "
+        "{input.read1} {output}"
 
 rule bowtie_build:
     input:
