@@ -53,7 +53,7 @@ rule all:
 
 rule get_process_stats:
     input:
-        fastq=expand("reads/demux/{sample}_R1.fastq.gz",
+        fastq=expand("reads/{sample}_R1.fastq.gz",
             sample=[s if not pd.isna(i1) else s+'_R1' for s,i1 in zip(SAMPLES, INDICES1)]),
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
         dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
@@ -109,9 +109,9 @@ rule trim_reads:
 
 rule extract_umi_from_index:
     input:
-        idx1="reads/demux/{sample}_I1.fastq.gz",
-        idx2="reads/demux/{sample}_I2.fastq.gz",
-        read="reads/demux/{sample}_R1.fastq.gz"
+        idx1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I1*.fastq.gz"),
+        idx2=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I2*.fastq.gz"),
+        read=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_R1*.fastq.gz"),
     output:
         temp("reads/umi/{sample}.fastq.gz")
     params:
