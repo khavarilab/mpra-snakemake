@@ -103,11 +103,11 @@ rule trim_reads:
 
 rule extract_umi_from_index:
     input:
-        idx1="demux/{sample}_I1.fastq.gz",
-        idx2="demux/{sample}_I2.fastq.gz",
-        read="demux/{sample}_R1.fastq.gz"
+        idx1="reads/demux/{sample}_I1.fastq.gz",
+        idx2="reads/demux/{sample}_I2.fastq.gz",
+        read="reads/demux/{sample}_R1.fastq.gz"
     output:
-        temp("umi/{sample}.fastq.gz")
+        temp("reads/umi/{sample}.fastq.gz")
     params:
         umi_len = config['umi']['length'],
         umi_end = config['umi']['position']
