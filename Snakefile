@@ -4,6 +4,8 @@
 
 import glob
 import pandas as pd
+from snakemake.utils import validate, min_version
+
 
 
 
@@ -23,6 +25,11 @@ NAMES = list(samples["Name"])
 INDICES1 = list(samples["Index1"])
 INDICES2 = list(samples["Index2"])
 
+LIBRARY_FASTA = config['library_fasta']
+LIBRARY_BASENAME = "bowtie/" + os.path.splitext(os.path.basename(LIBRARY_FASTA))[0]
+LIBRARY_INDEX_DONEFILE = LIBRARY_BASENAME + ".done"
+
+THREADS = config['threads']
 
 # Allow users to fix the underlying OS via singularity.
 #singularity: "docker://continuumio/miniconda3"
@@ -33,7 +40,7 @@ INDICES2 = list(samples["Index2"])
 
 rule all:
     input:
-        expand("results/mpra_count_table.{method}.csv", method=DEDUP_METHODS),
+        expand("results/mpra_count_table.{method}.csv", method=config['dedup_methods']),
         "mpra_reads_stats.csv"
     run:
         print("hello world! we did it!")
@@ -43,7 +50,7 @@ rule get_process_stats:
         fastq=expand("reads/demux/{sample}.fastq.gz",
             sample=[s if not pd.isna(i1) else s+'_R1' for s,i1 in zip(SAMPLES, INDICES1)]),
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
-        dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=DEDUP_METHODS)
+        dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
     output:
         "mpra_reads_stats.csv"
     params:
@@ -59,7 +66,7 @@ rule combine_counts:
     output:
         combined_csv = "results/mpra_count_table.{method}.csv"
     params:
-        library_fasta = LIBRARY_FASTA,
+        library_fasta = config['library_fasta'],
         names = ','.join(NAMES),
         samples = ','.join(SAMPLES)
     run:
@@ -75,7 +82,7 @@ rule trim_reads:
         reads = temp("reads/trim/{sample}.fastq.gz")
     threads: THREADS
     params:
-        barcode_len = config['barcode_len']
+        barcode_len = config['barcode']['length']
     shell:
         "cutadapt -l {params.barcode_len} -j {threads} "
         "-o {output.reads} {input.reads}"
@@ -102,8 +109,8 @@ rule extract_umi_from_index:
     output:
         temp("umi/{sample}.fastq.gz")
     params:
-        umi_len = config['umi_len'],
-        umi_end = config['umi_end']
+        umi_len = config['umi']['length'],
+        umi_end = config['umi']['position']
     shell:
         "python3 ~/Projects/MPRA/extract_umi.py "
         "--length {params.umi_len} --end 3 --index_file {input.idx2} "
@@ -111,7 +118,7 @@ rule extract_umi_from_index:
 
 rule bowtie_build:
     input:
-        fasta = LIBRARY_FASTA
+        fasta = config['library_fasta']
     output:
         touch(LIBRARY_INDEX_DONEFILE)
     params:
@@ -214,13 +221,13 @@ rule demulitplex:
 
 rule already_demuxed:
     input:
-        read1=lambda wildcards: glob.glob("raw/" + wildcards.sample + "*_R1*.fastq.gz"),
-        index1=lambda wildcards: glob.glob("raw/" + wildcards.sample + "*_I1*.fastq.gz"),
-        index2=lambda wildcards: glob.glob("raw/" + wildcards.sample + "*_I2*.fastq.gz")
+        read1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_R1*.fastq.gz"),
+        index1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I1*.fastq.gz"),
+        index2=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I2*.fastq.gz")
     output:
-        read1="demux/{sample}_R1.fastq.gz",
-        index1="demux/{sample}_I1.fastq.gz",
-        index2="demux/{sample}_I2.fastq.gz"
+        read1="reads/demux/{sample}_R1.fastq.gz",
+        index1="reads/demux/{sample}_I1.fastq.gz",
+        index2="reads/demux/{sample}_I2.fastq.gz"
     shell:
         "cp {input.read1} {output.read1}; "
         "cp {input.index1} {output.index1}; "

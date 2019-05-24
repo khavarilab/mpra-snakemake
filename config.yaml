@@ -3,6 +3,8 @@ samplesheet: samples.csv
 
 library_fasta: mpra_lib.fa
 
+undemux: reads/Undetermined_S0_R1_001.fastq.gz
+
 threads: 4
 
 # parameters for element barcode

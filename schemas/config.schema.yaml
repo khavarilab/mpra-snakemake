@@ -46,6 +46,12 @@ properties:
   samplesheet:
     type: string
 
+  undemux:
+    type: string
+
+  threads:
+    type: integer
+
 required:
   - barcode
   - umi
