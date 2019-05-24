@@ -51,9 +51,20 @@ rule all:
     run:
         print("hello world! we did it!")
 
+# def get_r1_fq(wildcards):
+
+    
+
+
+#     fq_prefix = os.path.join("raw/", wildcards.sample)
+#     suffix_match = ".*_" + wildcards.suffix + ".*\.fastq\.gz"
+#     print(suffix_match)
+#     fq_file = glob(fq_prefix + "{suffix, *_suf*.fastq.gz}".format(suff )).suffix[0]
+#     print(fq_suffix)
+#     return fq_prefix + fq_suffix
+
 rule get_process_stats:
     input:
-        fastq=expand("reads/{sample}_R1.fastq.gz", sample=SAMPLES),
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
         dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
     output:
