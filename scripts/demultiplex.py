@@ -73,10 +73,10 @@ class DualBarcodeIndex:
         
         samples = pd.read_csv(index_file).set_index("Sample", drop=False)
 
-
+        print(list(samples["Index1"]))
 
         for s, i1, i2 in zip(list(samples["Sample"]), list(samples["Index1"]), list(samples["Index2"])):
-            if i1 == "" or i2 == "":
+            if pd.isnull(i1) or pd.isnull(i2):
                 continue
             i1 = i1.upper()
             i2 = i2.upper()
