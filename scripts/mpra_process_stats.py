@@ -84,9 +84,9 @@ def process_stats(samples, fastq_dir, alns_dir, counts_dir, out_file, names):
 
     for sample in samples_stats.keys():
 
-        fastq_file = os.path.join(fastq_dir, sample + ".fastq.gz")
-        if not os.path.isfile(fastq_file):
-            fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
+        fastq_file = os.path.join(fastq_dir, sample + "_R1.fastq.gz")
+        # if not os.path.isfile(fastq_file):
+        #     fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
         alns_file = os.path.join(alns_dir, sample + ".bam")
         counts_files = glob.glob(os.path.join(counts_dir, sample + "*.txt"))
         

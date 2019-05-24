@@ -47,7 +47,7 @@ rule all:
 
 rule get_process_stats:
     input:
-        fastq=expand("reads/demux/{sample}.fastq.gz",
+        fastq=expand("reads/demux/{sample}_R1.fastq.gz",
             sample=[s if not pd.isna(i1) else s+'_R1' for s,i1 in zip(SAMPLES, INDICES1)]),
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
         dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
