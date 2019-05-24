@@ -38,6 +38,12 @@ THREADS = config['threads']
 # include: "rules/other.smk"
 
 
+wildcard_constraints:
+    directory=".+\/",
+    sample="[^\/]+",
+    fqsuffix="_[RI]\d_\d{3}"
+
+
 rule all:
     input:
         expand("results/mpra_count_table.{method}.csv", method=config['dedup_methods']),
@@ -202,11 +208,11 @@ rule demulitplex:
         fastq=config['undemux'],
         sample_file=config['samplesheet']
     output:
-        protected(expand("reads/demux/{sample}_{suffix}.fastq.gz",
+        protected(expand("reads/{sample}_{suffix}.fastq.gz",
         	suffix=['R1', 'I1', 'I2'],
             sample=[s for s,i1,i2 in zip(SAMPLES, INDICES1, INDICES2) if not pd.isna(i1) and not pd.isna(i2)]))
     shell:
-        "python scripts/demultiplex.py --rc2 --3p2 --outdir demux/ {input.fastq} {input.sample_file}"
+        "python scripts/demultiplex.py --rc2 --3p2 --outdir reads/ {input.fastq} {input.sample_file}"
 
 
 
@@ -219,19 +225,19 @@ rule demulitplex:
 #     return fq_prefix + fq_suffix
 
 
-rule already_demuxed:
-    input:
-        read1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_R1*.fastq.gz"),
-        index1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I1*.fastq.gz"),
-        index2=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I2*.fastq.gz")
-    output:
-        read1="reads/demux/{sample}_R1.fastq.gz",
-        index1="reads/demux/{sample}_I1.fastq.gz",
-        index2="reads/demux/{sample}_I2.fastq.gz"
-    shell:
-        "cp {input.read1} {output.read1}; "
-        "cp {input.index1} {output.index1}; "
-        "cp {input.index2} {output.index2}"
+# rule already_demuxed:
+#     input:
+#         read1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_R1*.fastq.gz"),
+#         index1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I1*.fastq.gz"),
+#         index2=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I2*.fastq.gz")
+#     output:
+#         read1="reads/demux/{sample}_R1.fastq.gz",
+#         index1="reads/demux/{sample}_I1.fastq.gz",
+#         index2="reads/demux/{sample}_I2.fastq.gz"
+#     shell:
+#         "cp {input.read1} {output.read1}; "
+#         "cp {input.index1} {output.index1}; "
+#         "cp {input.index2} {output.index2}"
 
 # bowtie --sam -v 1 -y -a --best -t -p 16 bowtie/skin_mpra_lib_v2 umi/mpra_skin_v2_kc_sc_rep1_501_701.fastq.gz alns/mpra_skin_v2_kc_sc_rep1_501_701.sam
 

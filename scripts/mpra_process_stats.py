@@ -126,7 +126,7 @@ if __name__ == "__main__":
     # Optional arguments
 
     parser.add_argument('fastq_dir', help = 'Where to find demultiplexed fastqs',
-                        default="reads/demux/", type=str)
+                        default="reads/", type=str)
 
     parser.add_argument('alns_dir', help = 'Where to find aligned bam files'
                         default="reads/alns/", type=str)
