@@ -25,6 +25,7 @@ import csv
 import gzip
 import numpy as np
 import HTSeq
+import pandas as pd
 from Bio import SeqIO
 from Bio.Seq import Seq
 
@@ -68,25 +69,47 @@ class DualBarcodeIndex:
         self.bc1 = {}
         self.bc2 = {}
 #         self.cache2 = {}
-        with open(index_file) as inf:
-            index_csv = csv.reader(inf, delimiter=sep)
-            for l in index_csv:
-                if l[0].startswith("#") or l[0] == "" or re.match("[Ss]ample",l[0]):
-                    continue
-                g, barcode1, barcode2 = l[0:3]
-                if barcode1 == "" or barcode2 == "":
-                    continue
-                barcode1 = barcode1.upper()
-                barcode2 = barcode2.upper()
-                if rc1:
-                    barcode1 = str(Seq(barcode1).reverse_complement())
-                if rc2:
-                    barcode2 = str(Seq(barcode2).reverse_complement())
-                self.bc1[g] = barcode1
-                self.bc2[g] = barcode2
-                if not barcode1 in self.cache.keys():
-                    self.cache[barcode1] = {}
-                self.cache[barcode1][barcode2] = g
+
+        
+        samples = pd.read_csv(index_file).set_index("Sample", drop=False)
+
+
+
+        for s, i1, i2 in zip(list(samples["Sample"]), list(samples["Index1"]), list(samples["Index2"])):
+            if i1 == "" or i2 == "":
+                continue
+            i1 = i1.upper()
+            i2 = i2.upper()
+            if rc1:
+                i1 = str(Seq(i1).reverse_complement())
+            if rc2:
+                i2 = str(Seq(i2).reverse_complement())
+            self.bc1[s] = i1
+            self.bc2[s] = i2
+            if not i1 in self.cache.keys():
+                self.cache[i1] = {}
+                self.cache[i1][i2] = s
+
+
+        # with open(index_file) as inf:
+        #     index_csv = csv.reader(inf, delimiter=sep)
+        #     for l in index_csv:
+        #         if l[0].startswith("#") or l[0] == "" or re.match("[Ss]ample",l[0]):
+        #             continue
+        #         g, barcode1, barcode2 = l[0:3]
+        #         if barcode1 == "" or barcode2 == "":
+        #             continue
+        #         barcode1 = barcode1.upper()
+        #         barcode2 = barcode2.upper()
+        #         if rc1:
+        #             barcode1 = str(Seq(barcode1).reverse_complement())
+        #         if rc2:
+        #             barcode2 = str(Seq(barcode2).reverse_complement())
+        #         self.bc1[g] = barcode1
+        #         self.bc2[g] = barcode2
+        #         if not barcode1 in self.cache.keys():
+        #             self.cache[barcode1] = {}
+        #         self.cache[barcode1][barcode2] = g
 #                 self.cache2[barcode2] = g
         self.barcodes1 = list(self.bc1.values())
         self.barcodes2 = list(self.bc2.values())
@@ -255,7 +278,7 @@ if __name__ == "__main__":
 
     parser.add_argument('reads_file', help='Non-demultiplexed *fastq.gz file containing reads', type=str)
 
-    parser.add_argument('index_file', help='CSV/TSV file containing library name, index1, index2', type=str)
+    parser.add_argument('index_file', help='CSV/TSV file containing Sample, Index1, Index2', type=str)
 
     # Optional arguments: base trimming of fasta
 
