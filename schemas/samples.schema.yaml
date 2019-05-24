@@ -16,5 +16,3 @@ properties:
 required:
   - Sample
   - ID
-  - Index1
-  - Index2
