@@ -17,7 +17,7 @@ configfile: "config.yaml"
 
 validate(config, schema="schemas/config.schema.yaml")
 
-samples = pd.read_csv(config['sample_file']).set_index("Sample", drop=False)
+samples = pd.read_csv(config['samplesheet']).set_index("Sample", drop=False)
 validate(samples, schema="schemas/samples.schema.yaml")
 
 SAMPLES = list(samples["Sample"])
