@@ -9,6 +9,8 @@ scripts/.snakemake*
 !schemas/*
 !config.yaml
 !samples.tsv
+!reads
+!reads/.gitignore
 !resources
 !resources/*
 !envs
