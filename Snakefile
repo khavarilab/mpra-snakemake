@@ -137,7 +137,7 @@ rule extract_umi_from_index:
         umi_len = config['umi']['length'],
         umi_end = config['umi']['position']
     shell:
-        "python3 ~/Projects/MPRA/extract_umi.py "
+        "python3 scripts/extract_umi.py "
         "--length {params.umi_len} --end 3 --index_file {input.index2} "
         "{input.read1} {output}"
 
