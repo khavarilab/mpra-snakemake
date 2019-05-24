@@ -21,7 +21,7 @@ samples = pd.read_csv(config['samplesheet']).set_index("Sample", drop=False)
 validate(samples, schema="schemas/samples.schema.yaml")
 
 SAMPLES = list(samples["Sample"])
-NAMES = list(samples["Name"])
+NAMES = list(samples["ID"])
 INDICES1 = list(samples["Index1"])
 INDICES2 = list(samples["Index2"])
 
