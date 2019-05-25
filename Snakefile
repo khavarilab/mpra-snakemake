@@ -159,8 +159,8 @@ rule bowtie_align:
         sam = temp("reads/alns/{sample}.sam")
     threads: THREADS
     params:
-        index = LIBRARY_BASENAME
-        orientation = get_bc_orientation
+        index = LIBRARY_BASENAME,
+        orientation = get_bc_orientation,
         mismatches = config['bc']['mismatches']
     shell:
         "ml load bowtie; "
