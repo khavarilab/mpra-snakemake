@@ -24,9 +24,9 @@ import HTSeq
 
 
 def find_umi(barcode, end, length):
-    if end == '5\'':
+    if end == '5p':
         umi = barcode[:length]
-    elif end == '3\'':
+    elif end == '3p':
         umi = barcode[len(barcode)-length:]
     return umi
 
@@ -86,7 +86,7 @@ if __name__ == "__main__":
                         default=12, type=int)
 
     parser.add_argument('--end', help='Max number of mismatches allowed in index1',
-                        default='5\'', type=str, choices=['5\'', '3\''])
+                        default='5p', type=str, choices=['5p', '3p'])
 
     parser.add_argument('--index_file', help='Path to index file containing UMI',
                         default=None, type=str)

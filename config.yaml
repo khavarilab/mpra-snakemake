@@ -11,13 +11,13 @@ threads: 4
 barcode:
   length: 15 #
   orientation: rev # relative to the read is the barcode in forward or reverse orientation
-  end: 5' # which end of the read contains the barcode
+  end: 5p # which end of the read contains the barcode
 
 # parameters for transcript UMI
 umi:
   unit: I2 # R1/R2/I1/I2 - only implemented for I2
   length: 12
-  end: 5' # 5' or 3' which end of the read/index is the UMI
+  end: 5p # 5p or 3p which end of the read/index is the UMI
 
 dedup_methods:
   - unique

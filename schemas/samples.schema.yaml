@@ -14,7 +14,7 @@ properties:
     type: string
   UMI_End:
     type: string
-    enum: [5', 3']
+    enum: [5p, 3p]
 
 required:
   - Sample

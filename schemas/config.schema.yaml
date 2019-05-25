@@ -15,7 +15,7 @@ properties:
           enum: [for, rev]
         end:
           type: string
-          enum: [5', 3']
+          enum: [5p, 3p]
 
 # parameters for transcript UMI
   umi:
@@ -28,7 +28,7 @@ properties:
         type: number
       end:
         type: string
-        enum: [5', 3']
+        enum: [5p, 3p]
 
   dedup_methods:
     type: array
