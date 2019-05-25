@@ -85,8 +85,8 @@ def process_stats(samples, fastq_dir, alns_dir, counts_dir, out_file, names):
     for sample in samples_stats.keys():
 
         fastq_file = os.path.join(fastq_dir, sample + "_R1.fastq.gz")
-        # if not os.path.isfile(fastq_file):
-        #     fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
+        if not os.path.isfile(fastq_file):
+            fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
         alns_file = os.path.join(alns_dir, sample + ".bam")
         counts_files = glob.glob(os.path.join(counts_dir, sample + "*.txt"))
         
@@ -125,13 +125,13 @@ if __name__ == "__main__":
 
     # Optional arguments
 
-    parser.add_argument('fastq_dir', help = 'Where to find demultiplexed fastqs',
+    parser.add_argument('--fastq_dir', help = 'Where to find demultiplexed fastqs',
                         default="reads/", type=str)
 
-    parser.add_argument('alns_dir', help = 'Where to find aligned bam files'
+    parser.add_argument('--alns_dir', help = 'Where to find aligned bam files',
                         default="reads/alns/", type=str)
 
-    parser.add_argument('counts_dir', help = 'Where to find deduped count files',
+    parser.add_argument('--counts_dir', help = 'Where to find deduped count files',
                         default="results/counts/", type=str)
 
     parser.add_argument('--names', help='Comma-separated list of sample names',
