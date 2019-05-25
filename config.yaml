@@ -17,7 +17,7 @@ barcode:
 umi:
   unit: I2 # R1/R2/I1/I2 - only implemented for I2
   length: 12
-  end: 5p # 5p or 3p which end of the read/index is the UMI
+  end: 3p # 5p or 3p which end of the read/index is the UMI
 
 dedup_methods:
   - unique
