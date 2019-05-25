@@ -103,8 +103,6 @@ def process_stats(samples, fastq_dir, alns_dir, counts_dir, out_file, names):
             if not dedup_key in dedup_keys: dedup_keys.append(dedup_key)
             samples_stats[sample][dedup_key] = collect_dedup_count(count_file)
 
-        print(samples_stats)
-
 
     
     write_counts_to_output(samples_stats, out_file, dedup_keys)
