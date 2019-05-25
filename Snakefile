@@ -145,7 +145,7 @@ def get_bc_orientaton(wildcards):
     else:
         orientation = config['barcode']['orientation']
 
-    if orientation == "for"
+    if orientation == "for":
         return "--norc"
     else
         return "--nofw"
