@@ -139,7 +139,7 @@ rule bowtie_build:
         "ml load bowtie; "
         "bowtie-build {input.fasta} {params.basename}"
 
-def get_bc_orientaton(wildcards):
+def get_bc_orientation(wildcards):
     if 'BC_Orientation' in samples and not pd.isnull(samples.BC_Orientation[wildcards.sample]):
         orientation = samples.BC_Orientation[wildcards.sample]
     else:
