@@ -47,7 +47,7 @@ wildcard_constraints:
 rule all:
     input:
         expand("results/mpra_count_table.{method}.csv", method=config['dedup_methods']),
-        "mpra_reads_stats.csv"
+        "results/mpra_reads_stats.csv"
     run:
         print("hello world! we did it!")
 
@@ -58,7 +58,7 @@ rule get_process_stats:
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
         dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
     output:
-        "mpra_reads_stats.csv"
+        "results/mpra_reads_stats.csv"
     params:
         names = ','.join(NAMES),
         samples = ','.join(SAMPLES)
