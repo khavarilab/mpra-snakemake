@@ -93,19 +93,6 @@ rule trim_reads:
         "cutadapt -l {params.barcode_len} -j {threads} "
         "-o {output.reads} {input.reads}"
 
-# rule extract_umi:
-#     input:
-#         "demux/{sample}.fastq.gz"
-#     output:
-#         "umi/{sample}.fastq.gz"
-#     params:
-#         umi_len = config['umi_len'],
-#         umi_idx = config['umi_idx'],
-#         umi_end = config['umi_end']
-#     shell:
-#         "python3 ~/Projects/MPRA/extract_umi.py "
-#         "--length {params.umi_len} --end {params.umi_end} --index {params.umi_idx} "
-#         "{input} {output}"
 
 def get_fqs(wildcards):
 
@@ -113,22 +100,14 @@ def get_fqs(wildcards):
     fq_prefix = os.path.join("reads/", wildcards.sample)
     suffix = glob_wildcards(fq_prefix + "{suffix, .*R1.*}.fastq.gz")
     if len(suffix.suffix) == 0:
-        print("no files found")
         return {'read1': fq_prefix + "_R1.fastq.gz",
                 'index1': fq_prefix + "_I1.fastq.gz",
                 'index2': fq_prefix + "_I2.fastq.gz"}
     else :
-        print("files found")
         return {'read1': fq_prefix + suffix.suffix[0] + ".fastq.gz",
                 'index1': fq_prefix + re.sub("R1", "I1", suffix.suffix[0]) + ".fastq.gz",
                 'index2': fq_prefix + re.sub("R1", "I2", suffix.suffix[0]) + ".fastq.gz"}
 
-
-#     suffix_match = ".*_" + wildcards.suffix + ".*\.fastq\.gz"
-#     print(suffix_match)
-#     fq_file = glob(fq_prefix + "{suffix, *_suf*.fastq.gz}".format(suff )).suffix[0]
-#     print(fq_suffix)
-#     return fq_prefix + fq_suffix
 
 
 rule extract_umi_from_index:
@@ -166,28 +145,6 @@ rule bowtie_align:
     shell:
         "ml load bowtie; "
         "bowtie --sam -v 1 -y --best --nofw -t -p {threads} {params.index} {input.fastq} {output.sam}"
-
-# rule dedup_umis:
-#     input:
-#         bam="alns/{sample}.bam",
-#         bamidx="alns/{sample}.bam.bai"
-#     output:
-#         bam="dedup/{sample}.bam",
-#         log="dedup/{sample}.log"
-
-#     shell:
-#         "umi_tools dedup --method=cluster  --stdin={input.bam} --stdout={output.bam} "
-#         "--log={output.log} --output-stats=./dedup/{wildcards.sample}"
-
-# rule get_barcode_counts:
-#     input:
-#         bam="dedup/{sample}.bam",
-#         bamidx="dedup/{sample}.bam.bai"
-#     output:
-#         "counts/{sample}.txt"
-#     shell:
-#         "ml load samtools; "
-#         "samtools idxstats {input.bam} > {output}"
 
 rule count_barcodes:
     input:
@@ -235,33 +192,6 @@ rule demulitplex:
         sample_file=config['samplesheet']
     shell:
         "python scripts/demultiplex.py --rc2 --3p2 --outdir reads/ {input.fastq} {params.sample_file}"
-
-
-
-# def get_fq(wildcards):
-#     fq_prefix = os.path.join("raw/", wildcards.sample)
-#     suffix_match = ".*_" + wildcards.suffix + ".*\.fastq\.gz"
-#     print(suffix_match)
-#     fq_file = glob(fq_prefix + "{suffix, *_suf*.fastq.gz}".format(suff )).suffix[0]
-#     print(fq_suffix)
-#     return fq_prefix + fq_suffix
-
-
-# rule already_demuxed:
-#     input:
-#         read1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_R1*.fastq.gz"),
-#         index1=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I1*.fastq.gz"),
-#         index2=lambda wildcards: glob.glob("reads/" + wildcards.sample + "*_I2*.fastq.gz")
-#     output:
-#         read1="reads/demux/{sample}_R1.fastq.gz",
-#         index1="reads/demux/{sample}_I1.fastq.gz",
-#         index2="reads/demux/{sample}_I2.fastq.gz"
-#     shell:
-#         "cp {input.read1} {output.read1}; "
-#         "cp {input.index1} {output.index1}; "
-#         "cp {input.index2} {output.index2}"
-
-# bowtie --sam -v 1 -y -a --best -t -p 16 bowtie/skin_mpra_lib_v2 umi/mpra_skin_v2_kc_sc_rep1_501_701.fastq.gz alns/mpra_skin_v2_kc_sc_rep1_501_701.sam
 
 
 
