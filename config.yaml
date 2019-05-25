@@ -19,7 +19,7 @@ umi:
   length: 12
   end: 3p # 5p or 3p which end of the read/index is the UMI
 
-dedup_methods:
+dedup_methods: # unique/percentile/cluster/adjacency/directional
   - unique
   - percentile
   - cluster
