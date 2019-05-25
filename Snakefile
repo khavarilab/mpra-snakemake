@@ -161,7 +161,7 @@ rule bowtie_align:
     params:
         index = LIBRARY_BASENAME,
         orientation = get_bc_orientation,
-        mismatches = config['bc']['mismatches']
+        mismatches = config['barcode']['mismatches']
     shell:
         "ml load bowtie; "
         "bowtie --sam -v {params.mismatches} -y --best {params.orientation} -t -p {threads} {params.index} {input.fastq} {output.sam}"
