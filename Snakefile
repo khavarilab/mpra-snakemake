@@ -113,10 +113,12 @@ def get_fqs(wildcards):
     fq_prefix = os.path.join("reads/", wildcards.sample)
     suffix = glob_wildcards(fq_prefix + "{suffix, .*R1.*}.fastq.gz")
     if len(suffix.suffix) == 0:
+        print("no files found")
         return {'read1': fq_prefix + "_R1.fastq.gz",
                 'index1': fq_prefix + "_I1.fastq.gz",
                 'index2': fq_prefix + "_I2.fastq.gz"}
     else :
+        print("files found")
         return {'read1': fq_prefix + suffix.suffix[0] + ".fastq.gz",
                 'index1': fq_prefix + re.sub("R1", "I1", suffix.suffix[0]) + ".fastq.gz",
                 'index2': fq_prefix + re.sub("R1", "I2", suffix.suffix[0]) + ".fastq.gz"}
@@ -224,14 +226,15 @@ rule samtools_index:
 
 rule demulitplex:
     input:
-        fastq=config['undemux'],
-        sample_file=config['samplesheet']
+        fastq=config['undemux']
     output:
         protected(expand("reads/{sample}_{suffix}.fastq.gz",
         	suffix=['R1', 'I1', 'I2'],
             sample=[s for s,i1,i2 in zip(SAMPLES, INDICES1, INDICES2) if not pd.isna(i1) and not pd.isna(i2)]))
+    params:
+        sample_file=config['samplesheet']
     shell:
-        "python scripts/demultiplex.py --rc2 --3p2 --outdir reads/ {input.fastq} {input.sample_file}"
+        "python scripts/demultiplex.py --rc2 --3p2 --outdir reads/ {input.fastq} {params.sample_file}"
 
 
 
