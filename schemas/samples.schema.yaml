@@ -12,6 +12,9 @@ properties:
     type: string
   Index2:
     type: string
+  UMI_End:
+    type: string
+    enum: [5', 3']
 
 required:
   - Sample

@@ -110,16 +110,22 @@ def get_fqs(wildcards):
 
 
 
+def get_umi_end(wildcards):
+    if 'UMI_End' in samples and not pd.isnull(samples.UMI_End[wildcards.sample]):
+        return samples.UMI_End[wildcards.sample]
+    else:
+        return config['umi']['end']
+
 rule extract_umi_from_index:
     input: unpack(get_fqs)
     output:
         temp("reads/umi/{sample}.fastq.gz")
     params:
-        umi_len = config['umi']['length'],
-        umi_end = config['umi']['position']
+        umi_len=config['umi']['length'],
+        umi_end=get_umi_end
     shell:
         "python3 scripts/extract_umi.py "
-        "--length {params.umi_len} --end 3 --index_file {input.index2} "
+        "--length {params.umi_len} --end {params.umi_end} --index_file {input.index2} "
         "{input.read1} {output}"
 
 rule bowtie_build:

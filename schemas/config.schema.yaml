@@ -13,7 +13,7 @@ properties:
         orientation:
           type: string
           enum: [for, rev]
-        position:
+        end:
           type: string
           enum: [5', 3']
 
@@ -26,7 +26,7 @@ properties:
         enum: [I2]
       length:
         type: number
-      position:
+      end:
         type: string
         enum: [5', 3']
 
