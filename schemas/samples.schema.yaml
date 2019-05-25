@@ -15,6 +15,9 @@ properties:
   UMI_End:
     type: string
     enum: [5p, 3p]
+  BC_Orientation:
+    type: string
+    enum: [for, rev]
 
 required:
   - Sample

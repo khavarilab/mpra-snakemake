@@ -9,13 +9,15 @@ properties:
     type: object
     properties:
         length:
-          type: number
+          type: integer
         orientation:
           type: string
           enum: [for, rev]
         end:
           type: string
           enum: [5p, 3p]
+        mismatches:
+          type: integer
 
 # parameters for transcript UMI
   umi:
@@ -25,7 +27,7 @@ properties:
         type: string
         enum: [I2]
       length:
-        type: number
+        type: integer
       end:
         type: string
         enum: [5p, 3p]

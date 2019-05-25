@@ -22,8 +22,8 @@ validate(samples, schema="schemas/samples.schema.yaml")
 
 SAMPLES = list(samples["Sample"])
 NAMES = list(samples["ID"])
-INDICES1 = list(samples["Index1"])
-INDICES2 = list(samples["Index2"])
+INDICES1 = list(samples["Index1"]) if "Index1" in samples else []
+INDICES2 = list(samples["Index2"]) if "Index2" in samples else []
 
 LIBRARY_FASTA = config['library_fasta']
 LIBRARY_BASENAME = "bowtie/" + os.path.splitext(os.path.basename(LIBRARY_FASTA))[0]
@@ -139,6 +139,18 @@ rule bowtie_build:
         "ml load bowtie; "
         "bowtie-build {input.fasta} {params.basename}"
 
+def get_bc_orientaton(wildcards):
+    if 'BC_Orientation' in samples and not pd.isnull(samples.BC_Orientation[wildcards.sample]):
+        orientation = samples.BC_Orientation[wildcards.sample]
+    else:
+        orientation = config['barcode']['orientation']
+
+    if orientation == "for"
+        return "--norc"
+    else
+        return "--nofw"
+
+
 rule bowtie_align:
     input:
         donefile = LIBRARY_INDEX_DONEFILE,
@@ -148,9 +160,11 @@ rule bowtie_align:
     threads: THREADS
     params:
         index = LIBRARY_BASENAME
+        orientation = get_bc_orientation
+        mismatches = config['bc']['mismatches']
     shell:
         "ml load bowtie; "
-        "bowtie --sam -v 1 -y --best --nofw -t -p {threads} {params.index} {input.fastq} {output.sam}"
+        "bowtie --sam -v {params.mismatches} -y --best {params.orientation} -t -p {threads} {params.index} {input.fastq} {output.sam}"
 
 rule count_barcodes:
     input:

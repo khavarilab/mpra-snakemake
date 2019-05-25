@@ -1,10 +1,9 @@
-# Snakemake workflow: mpra
+# MPRA: snakemake workflow
 
 [![Snakemake](https://img.shields.io/badge/snakemake-≥3.12.0-brightgreen.svg)](https://snakemake.bitbucket.io)
 [![Build Status](https://travis-ci.org/snakemake-workflows/mpra-snakemake.svg?branch=master)](https://travis-ci.org/snakemake-workflows/mpra-snakemake)
 
-This is the template for a new Snakemake workflow. Replace this text with a comprehensive description covering the purpose and domain.
-Insert your code into the respective folders, i.e. `scripts`, `rules`, and `envs`. Define the entry point of the workflow in the `Snakefile` and the main configuration in the `config.yaml` file.
+This is a workflow built in snakemake to process sequencing reads from an MPRA experiment. Starting from raw sequencing reads, the pipeline will map against a reference file of barcodes, remove PCR duplicates, and provide summarized count tables.
 
 ## Authors
 
