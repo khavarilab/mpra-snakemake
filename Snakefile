@@ -147,7 +147,7 @@ def get_bc_orientaton(wildcards):
 
     if orientation == "for":
         return "--norc"
-    else
+    else:
         return "--nofw"
 
 
