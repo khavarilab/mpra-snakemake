@@ -21,15 +21,12 @@ import warnings
 import re
 import gzip
 import HTSeq
-from readfq import readfq
-
-from Bio import SeqIO
 
 
 def find_umi(barcode, end, length):
-    if end == '5':
+    if end == '5\'':
         umi = barcode[:length]
-    elif end == '3':
+    elif end == '3\'':
         umi = barcode[len(barcode)-length:]
     return umi
 
@@ -67,65 +64,6 @@ def extract_umi_htseq(in_file, out_file, index_file, index=2, length=12, end='5'
     o.close()
 
 
-def extract_umi_readfq(in_file, out_file, index=2, length=12, end='5'):
-
-
-    o = gzip.open(out_file, 'wt')
-    
-    with gzip.open(in_file, 'rt') as i:
-
-        for name, seq, qual in readfq(i):
-            barcode1, barcode2 = re.search("([ACGTN]+)\+([ACGTN]+)", name).groups() #for i in (1,2))
-            
-            if index == 2:
-                barcode = barcode2
-            elif barcode == 1:
-                barcode = barcode1
-
-            if end == '5':
-                umi = barcode[:length]
-            elif end == '3':
-                umi = barcode[:len(barcode)-length]
-
-            name = name.split(" ")[0] + "_" + umi #+ " " + barcode1 + "+" + barcode2
-            # r.description = barcode1 + "+" + barcode2
-
-            print(name, seq, "+", qual, sep='\n', file=o)
-
-            # SeqIO.write(r, o, 'fastq')
-
-    i.close()
-    o.close()
-
-def extract_umi_seqio(in_file, out_file, index=2, length=12, end='5'):
-
-
-    o = gzip.open(out_file, 'wt')
-    
-    with gzip.open(in_file, 'rt') as i:
-
-        for r in SeqIO.parse(i, 'fastq'):
-            barcode1, barcode2 = re.search("([ACGTN]+)\+([ACGTN]+)", r.description).groups() #for i in (1,2))
-            
-            if index == 2:
-                barcode = barcode2
-            elif barcode == 1:
-                barcode = barcode1
-
-            if end == '5':
-                umi = barcode[:length]
-            elif end == '3':
-                umi = barcode[:len(barcode)-length]
-
-            r.id += "_" + umi
-            r.description = r.id
-
-            SeqIO.write(r, o, 'fastq')
-
-    i.close()
-    o.close()
-
-
 
 if __name__ == "__main__":
 
@@ -148,7 +86,7 @@ if __name__ == "__main__":
                         default=12, type=int)
 
     parser.add_argument('--end', help='Max number of mismatches allowed in index1',
-                        default='5', type=str, choices=['5', '3'])
+                        default='5\'', type=str, choices=['5\'', '3\''])
 
     parser.add_argument('--index_file', help='Path to index file containing UMI',
                         default=None, type=str)
