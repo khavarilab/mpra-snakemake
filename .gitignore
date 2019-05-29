@@ -10,7 +10,7 @@ scripts/.snakemake*
 !config.yaml
 !samples.tsv
 !reads
-!reads/.gitignore
+!reads/*
 !resources
 !resources/*
 !envs
