@@ -32,7 +32,7 @@ LIBRARY_INDEX_DONEFILE = LIBRARY_BASENAME + ".done"
 THREADS = config['threads']
 
 # Allow users to fix the underlying OS via singularity.
-#singularity: "docker://continuumio/miniconda3"
+singularity: "docker://continuumio/miniconda3"
 
 
 # include: "rules/other.smk"
@@ -62,6 +62,7 @@ rule get_process_stats:
     params:
         names = ','.join(NAMES),
         samples = ','.join(SAMPLES)
+    conda: "envs/mpra_env.yaml"
     shell:
         "python scripts/mpra_process_stats.py "
         "{output} {params.samples} --names {params.names}"
@@ -74,11 +75,11 @@ rule combine_counts:
     params:
         library_fasta = config['library_fasta'],
         names = ','.join(NAMES),
-        samples = ','.join(SAMPLES)
-    run:
-        input_string = ','.join(input)
-        shell("python scripts/combine_barcode_counts.py {params.library_fasta} "
-              "{input_string} {output} --names {params.names}")
+        input_string = ','.join(expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES))
+    conda: "envs/mpra_env.yaml"
+    shell:
+        "python scripts/combine_barcode_counts.py {params.library_fasta} "
+        "{params.input_string} {output} --names {params.names}"
         
 
 rule trim_reads:
@@ -89,6 +90,7 @@ rule trim_reads:
     threads: THREADS
     params:
         barcode_len = config['barcode']['length']
+    conda: "envs/mpra_env.yaml"
     shell:
         "cutadapt -l {params.barcode_len} -j {threads} "
         "-o {output.reads} {input.reads}"
@@ -123,6 +125,7 @@ rule extract_umi_from_index:
     params:
         umi_len=config['umi']['length'],
         umi_end=get_umi_end
+    conda: "envs/mpra_env.yaml"
     shell:
         "python3 scripts/extract_umi.py "
         "--length {params.umi_len} --end {params.umi_end} --index_file {input.index2} "
@@ -135,8 +138,8 @@ rule bowtie_build:
         touch(LIBRARY_INDEX_DONEFILE)
     params:
         basename = LIBRARY_BASENAME
+    conda: "envs/mpra_env.yaml"
     shell:
-        "ml load bowtie; "
         "bowtie-build {input.fasta} {params.basename}"
 
 def get_bc_orientation(wildcards):
@@ -162,8 +165,8 @@ rule bowtie_align:
         index = LIBRARY_BASENAME,
         orientation = get_bc_orientation,
         mismatches = config['barcode']['mismatches']
+    conda: "envs/mpra_env.yaml"
     shell:
-        "ml load bowtie; "
         "bowtie --sam -v {params.mismatches} -y --best {params.orientation} -t -p {threads} {params.index} {input.fastq} {output.sam}"
 
 rule count_barcodes:
@@ -173,6 +176,7 @@ rule count_barcodes:
     output:
         counts="results/counts/{sample}.{method}.txt",
         log="reads/dedup/{sample}.{method}.log"
+    conda: "envs/mpra_env.yaml"
     shell:
         "umi_tools count --per-contig --method={wildcards.method} "
         "--log={output.log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
@@ -184,8 +188,8 @@ rule sam_to_bam_sort:
     output:
         "{directory}{sample}.bam"
     threads: THREADS
+    conda: "envs/mpra_env.yaml"
     shell:
-        "ml load samtools; "
         "samtools view -b --threads {threads} {input} | "
         "samtools sort -@ {threads}  -o {output}"
 
@@ -196,8 +200,8 @@ rule samtools_index:
     output:
         "{directory}{sample}.bam.bai"
     threads: THREADS
+    conda: "envs/mpra_env.yaml"
     shell:
-        "ml load samtools; "
         "samtools index -@ {threads} {input}"
 
 
@@ -210,6 +214,7 @@ rule demulitplex:
             sample=[s for s,i1,i2 in zip(SAMPLES, INDICES1, INDICES2) if not pd.isna(i1) and not pd.isna(i2)]))
     params:
         sample_file=config['samplesheet']
+    conda: "envs/mpra_env.yaml"
     shell:
         "python scripts/demultiplex.py --rc2 --3p2 --outdir reads/ {input.fastq} {params.sample_file}"
 

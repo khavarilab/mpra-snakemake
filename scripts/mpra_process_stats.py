@@ -48,7 +48,7 @@ def collect_alns_count(alns_file):
 
 def collect_fastq_count(fastq_file):
 
-    n_lines = subprocess.run('zcat ' + fastq_file + ' | wc -l',
+    n_lines = subprocess.run('gunzip -c ' + fastq_file + ' | wc -l',
         stdout=subprocess.PIPE, shell=True)
 
     n_reads = int(int(n_lines.stdout)/4)

@@ -26,8 +26,7 @@ import gzip
 import numpy as np
 import HTSeq
 import pandas as pd
-from Bio import SeqIO
-from Bio.Seq import Seq
+
 
 def levenshtein_distance(s1, s2):
     """
@@ -39,7 +38,7 @@ def levenshtein_distance(s1, s2):
     l2 = len(s2)
 
     matrix = [range(l1 + 1)] * (l2 + 1)
-    for zz in xrange(l2 + 1):
+    for zz in range(l2 + 1):
         matrix[zz] = range(zz, zz + l1 + 1)
     for zz in range(0, l2):
         for sz in range(0, l1):
@@ -79,9 +78,9 @@ class DualBarcodeIndex:
             i1 = i1.upper()
             i2 = i2.upper()
             if rc1:
-                i1 = str(Seq(i1).reverse_complement())
+                i1 = HTSeq.Sequence(i1.encode()).get_reverse_complement().seq.decode()
             if rc2:
-                i2 = str(Seq(i2).reverse_complement())
+                i2 = HTSeq.Sequence(i2.encode()).get_reverse_complement().seq.decode()
             self.bc1[s] = i1
             self.bc2[s] = i2
             if not i1 in self.cache.keys():

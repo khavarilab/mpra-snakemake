@@ -5,8 +5,8 @@ import sys
 import warnings
 import re
 import gzip
+import HTSeq
 
-from Bio import SeqIO
 
 
 def parse_sample_files(sample_files, names):
@@ -34,7 +34,7 @@ def build_ref_dict(ref_file):
         sys.exit("Error: reference file " + ref_file + " not found")
 
     with open(ref_file, 'r') as ref:
-        for r in SeqIO.parse(ref, 'fasta'):
+        for r in HTSeq.FastaReader(ref):
             ref_dict[r.name] = 0
 
     return ref_dict
