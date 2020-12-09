@@ -5,7 +5,9 @@
 import glob
 import pandas as pd
 from snakemake.utils import validate, min_version
-
+from Bio import SeqIO
+from Bio.SeqRecord import SeqRecord
+from Bio.Seq import Seq
 
 
 
@@ -25,8 +27,7 @@ NAMES = list(samples["ID"])
 INDICES1 = list(samples["Index1"]) if "Index1" in samples else []
 INDICES2 = list(samples["Index2"]) if "Index2" in samples else []
 
-LIBRARY_FASTA = config['library_fasta']
-LIBRARY_BASENAME = "bowtie/" + os.path.splitext(os.path.basename(LIBRARY_FASTA))[0]
+LIBRARY_BASENAME = "ref/barcodes"
 LIBRARY_INDEX_DONEFILE = LIBRARY_BASENAME + ".done"
 
 THREADS = config['threads']
@@ -131,9 +132,23 @@ rule extract_umi_from_index:
         "--length {params.umi_len} --end {params.umi_end} --index_file {input.index2} "
         "{input.read1} {output}"
 
+
+
+rule make_library_fasta:
+    input:
+        barcode_csv = config['barcode_csv']
+    output:
+        fasta = "ref/barcodes.fa"
+    run:
+        feature_ref = pd.read_csv(input.barcode_csv).set_index("id", drop=False)
+        feature_seqs = [SeqRecord(Seq(s), id=i, description='')
+            for s, i in zip(feature_ref['barcode'], feature_ref['id'])]
+        with open (output.fasta, 'w') as fa:
+            SeqIO.write(feature_seqs, fa, "fasta")
+
 rule bowtie_build:
     input:
-        fasta = config['library_fasta']
+        fasta = "ref/barcodes.fa"
     output:
         touch(LIBRARY_INDEX_DONEFILE)
     params:
