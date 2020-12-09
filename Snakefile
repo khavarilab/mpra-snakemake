@@ -74,7 +74,7 @@ rule combine_counts:
     output:
         combined_csv = "results/mpra_count_table.{method}.csv"
     params:
-        library_fasta = config['library_fasta'],
+        library_fasta = "ref/barcodes.fa",
         names = ','.join(NAMES),
         input_string = ','.join(expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES))
     conda: "envs/mpra_env.yaml"
