@@ -42,7 +42,7 @@ properties:
         - adjacency
         - directional
 
-  library_fasta:
+  barcode_csv:
     type: string
 
   samplesheet:
@@ -57,6 +57,6 @@ properties:
 required:
   - barcode
   - umi
-  - library_fasta
+  - barcode_csv
   - samplesheet
   - threads

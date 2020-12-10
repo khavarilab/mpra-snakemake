@@ -1,7 +1,7 @@
 # path to samplesheet
 samplesheet: samples.csv
 
-library_fasta: mpra_lib.fa
+barcode_csv: barcodes.csv
 
 data_dir: ./
 
