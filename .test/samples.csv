@@ -1,14 +1,2 @@
 ID,Sample,Index1,Index2,UMI_End
-pDNA,skin-v2-mpra-plasmid-qc_S1_L001,,,3p
-kc_d0_rep1,mpra_skin_v2_kc_sc_rep1_501_701,ATTACTCG,TATAGCCT,
-kc_d3_rep1,mpra_skin_v2_kc_d3_rep1_501_702,TCCGGAGA,TATAGCCT,
-kc_d7_rep1,mpra_skin_v2_kc_d7_rep1_501_703,CGCTCATT,TATAGCCT,
-kc_d0_rep2,mpra_skin_v2_kc_sc_rep2_502_701,ATTACTCG,ATAGAGGC,
-kc_d3_rep2,mpra_skin_v2_kc_d3_rep2_502_702,TCCGGAGA,ATAGAGGC,
-kc_d7_rep2,mpra_skin_v2_kc_d7_rep2_502_703,CGCTCATT,ATAGAGGC,
-kc_d0_rep3,mpra_skin_v2_kc_sc_rep3_503_701,ATTACTCG,CCTATCCT,
-kc_d3_rep3,mpra_skin_v2_kc_d3_rep3_503_702,TCCGGAGA,CCTATCCT,
-kc_d7_rep3,mpra_skin_v2_kc_d7_rep3_503_703,CGCTCATT,CCTATCCT,
-293t_rep1,mpra_skin_v2_293t_rep1_504_701,ATTACTCG,GGCTCTGA,
-293t_rep2,mpra_skin_v2_293t_rep2_504_702,TCCGGAGA,GGCTCTGA,
-293t_rep3,mpra_skin_v2_293t_rep3_504_703,CGCTCATT,GGCTCTGA,
+pDNA,pDNA,ATTACTCG,TATAGCCT,3p

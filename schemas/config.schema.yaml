@@ -60,3 +60,4 @@ required:
   - barcode_csv
   - samplesheet
   - threads
+  

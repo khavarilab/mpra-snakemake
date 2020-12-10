@@ -3,8 +3,6 @@ samplesheet: samples.csv
 
 barcode_csv: barcodes.csv
 
-data_dir: ./
-
 undemux: reads/Undetermined_S0_R1_001.fastq.gz
 
 threads: 4

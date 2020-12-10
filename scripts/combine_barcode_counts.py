@@ -60,7 +60,7 @@ def write_counts_to_output(ref_dict, sample_count_dict, out_file):
     samples = sample_count_dict.keys()
 
     with open(out_file, 'w') as o:
-        print("Element", *samples, sep=",", file=o)
+        print("id", *samples, sep=",", file=o)
         for r in ref_dict.keys():
             counts = [sample_count_dict[sample][r] for sample in samples]
             print(r, *counts, sep=",", file=o)

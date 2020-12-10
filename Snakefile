@@ -48,16 +48,25 @@ wildcard_constraints:
 rule all:
     input:
         expand("results/mpra_count_table.{method}.csv", method=config['dedup_methods']),
-        "results/mpra_reads_stats.csv"
+        "results/mpra_reads_stats.csv",
+        "results/mpra-qc-report.html"
     run:
         print("hello world! we did it!")
 
+rule create_report:
+    input:
+        stats = "results/mpra_reads_stats.csv",
+        counts = expand("results/mpra_count_table.{method}.csv", method = config['dedup_methods'])
+    output:
+        "results/mpra-qc-report.html"
+    script:
+        "reports/mpra-qc-report.Rmd"
 
 
 rule get_process_stats:
     input:
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
-        dedeup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
+        dedup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
     output:
         "results/mpra_reads_stats.csv"
     params:
@@ -231,7 +240,7 @@ rule demulitplex:
         sample_file=config['samplesheet']
     conda: "envs/mpra_env.yaml"
     shell:
-        "python scripts/demultiplex.py --rc2 --3p2 --outdir reads/ {input.fastq} {params.sample_file}"
+        "python scripts/demultiplex.py --outdir reads/ {input.fastq} {params.sample_file}"
 
 
 
