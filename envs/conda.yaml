@@ -1,0 +1,21 @@
+name: mpra-snakemake
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - biopython
+  - bowtie
+  - samtools
+  - htseq
+  - umi_tools
+  - cutadapt
+  - python-levenshtein
+  - r-base
+  - r-knitr
+  - r-magrittr
+  - r-tidyverse
+  - r-plyr
+  - bioconductor-biostrings
+  - r-cowplot
+  - r-ggrepel
