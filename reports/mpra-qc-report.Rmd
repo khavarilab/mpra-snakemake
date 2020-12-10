@@ -1,17 +1,17 @@
 ---
-title: "Feature Barcode QC"
+title: "MPRA QC"
 author: "Robin Meyers"
 date: "`r Sys.Date()`"
 output:
     html_document:
         code_folding: hide
 params:
-    rmd: "report/featurebarcode-qc-report.Rmd"
+    rmd: "reports/mpra-qc-report.Rmd"
    
 ---
 
 ## Source
-<a download="featurebarcode-qc-report.Rmd" href="`r base64enc::dataURI(file = params$rmd, mime = 'text/rmd', encoding = 'base64')`">R Markdown source file (to produce this document)</a>
+<a download="mpra-qc-report.Rmd" href="`r base64enc::dataURI(file = params$rmd, mime = 'text/rmd', encoding = 'base64')`">R Markdown source file (to produce this document)</a>
 
 ```{r include=FALSE}
 # threads: "`r snakemake@threads`"
