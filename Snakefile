@@ -143,11 +143,13 @@ rule combine_counts:
 
 def get_fastqs(wildcards):
     fastq_id = samples[(samples.Sample == wildcards.sample)].ID.iat[0]
+    
 
-    r1 = list(filter(re.compile( "(_S[0-9]+)?(_L[0-9]+)?_" + config['barcode']['unit'] + "(_001)?.fastq.gz$").search, 
-        glob.glob(os.path.join(config['fastqs'], fastq_id + "*"), recursive=True)))
-    r2 = list(filter(re.compile( "(_S[0-9]+)?(_L[0-9]+)?_" + config['umi']['unit'] + "(_001)?.fastq.gz$").search, 
-        glob.glob(os.path.join(config['fastqs'], fastq_id + "*"), recursive=True)))
+    r1 = list(filter(re.compile("^" + config['fastqs'] + "/" + fastq_id + "(_S[0-9]+)?(_L[0-9]+)?_" + config['barcode']['unit'] + "(_001)?\.fastq\.gz$").search, 
+        glob.glob(os.path.join(config['fastqs'], "*.fastq.gz"), recursive=True)))
+    r2 = list(filter(re.compile("^" + config['fastqs'] + "/" + fastq_id + "(_S[0-9]+)?(_L[0-9]+)?_" + config['umi']['unit'] + "(_001)?\.fastq\.gz$").search, 
+        glob.glob(os.path.join(config['fastqs'], "*.fastq.gz"), recursive=True)))
+
 
     if len(r1) == 0:
         raise ValueError(fastq_id + " has no matching input fastq file")
