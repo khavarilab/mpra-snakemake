@@ -23,7 +23,7 @@ samples = pd.read_csv(config['samplesheet']).set_index("Sample", drop=False)
 validate(samples, schema="schemas/samples.schema.yaml")
 
 SAMPLES = list(samples["Sample"])
-NAMES = list(samples["ID"])
+IDS = list(samples["ID"])
 INDICES1 = list(samples["Index1"]) if "Index1" in samples else []
 INDICES2 = list(samples["Index2"]) if "Index2" in samples else []
 
@@ -69,13 +69,12 @@ rule get_process_stats:
         dedup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
     output:
         "results/mpra_reads_stats.csv"
-    params:
-        names = ','.join(NAMES),
-        samples = ','.join(SAMPLES)
-    conda: "envs/mpra_env.yaml"
+    # params:
+    #     # ids = ','.join(IDS),
+    #     samples = ','.join(SAMPLES)
     shell:
         "python scripts/mpra_process_stats.py "
-        "{output} {params.samples} --names {params.names}"
+        "{output} {config[samplesheet]}"
 
 rule combine_counts:
     input:
@@ -84,62 +83,92 @@ rule combine_counts:
         combined_csv = "results/mpra_count_table.{method}.csv"
     params:
         library_fasta = "ref/barcodes.fa",
-        names = ','.join(NAMES),
+        samples = ','.join(SAMPLES),
         input_string = ','.join(expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES))
-    conda: "envs/mpra_env.yaml"
     shell:
         "python scripts/combine_barcode_counts.py {params.library_fasta} "
-        "{params.input_string} {output} --names {params.names}"
+        "{params.input_string} {output}"
         
 
-rule trim_reads:
-    input:
-        reads = "reads/umi/{sample}.fastq.gz"
+# rule trim_reads:
+#     input:
+#         reads = "reads/umi/{sample}.fastq.gz"
+#     output:
+#         reads = temp("reads/trim/{sample}.fastq.gz")
+#     threads: THREADS
+#     params:
+#         barcode_len = config['barcode']['length']
+#     conda: "envs/mpra_env.yaml"
+#     shell:
+#         "cutadapt -l {params.barcode_len} -j {threads} "
+#         "-o {output.reads} {input.reads}"
+
+
+# def get_fqs(wildcards):
+
+
+#     fq_prefix = os.path.join("reads/", wildcards.sample)
+#     suffix = glob_wildcards(fq_prefix + "{suffix, .*R1.*}.fastq.gz")
+#     if len(suffix.suffix) == 0:
+#         return {'read1': fq_prefix + "_R1.fastq.gz",
+#                 # 'index1': fq_prefix + "_I1.fastq.gz",
+#                 'index2': fq_prefix + "_I2.fastq.gz"}
+#     else :
+#         return {'read1': fq_prefix + suffix.suffix[0] + ".fastq.gz",
+#                 # 'index1': fq_prefix + re.sub("R1", "I1", suffix.suffix[0]) + ".fastq.gz",
+#                 'index2': fq_prefix + re.sub("R1", "I2", suffix.suffix[0]) + ".fastq.gz"}
+
+
+
+# def get_umi_end(wildcards):
+#     if 'UMI_End' in samples and not pd.isnull(samples.UMI_End[wildcards.sample]):
+#         return samples.UMI_End[wildcards.sample]
+#     else:
+#         return config['umi']['end']
+
+# rule extract_umi_from_index:
+#     input: unpack(get_fqs)
+#     output:
+#         temp("reads/umi/{sample}.fastq.gz")
+#     params:
+#         umi_len=config['umi']['length'],
+#         umi_end=get_umi_end
+#     conda: "envs/mpra_env.yaml"
+#     shell:
+#         "python3 scripts/extract_umi.py "
+#         "--length {params.umi_len} --end {params.umi_end} --index_file {input.index2} "
+#         "{input.read1} {output}"
+
+
+
+def get_fastqs(wildcards):
+    fastq_id = samples[(samples.Sample == wildcards.sample)].ID.iat[0]
+
+    r1 = list(filter(re.compile( "(_S[0-9]+)?(_L[0-9]+)?_" + config['barcode']['unit'] + "(_001)?.fastq.gz$").search, 
+        glob.glob(os.path.join(config['fastqs'], fastq_id + "*"), recursive=True)))
+    r2 = list(filter(re.compile( "(_S[0-9]+)?(_L[0-9]+)?_" + config['umi']['unit'] + "(_001)?.fastq.gz$").search, 
+        glob.glob(os.path.join(config['fastqs'], fastq_id + "*"), recursive=True)))
+
+    if len(r1) == 0:
+        raise ValueError(fastq_id + " has no matching input fastq file")
+    if len(r1) != len(r2):
+        raise ValueError(fastq_id + " has different numbers of R1 and R2 fastq files")
+    return {"read1": sorted(r1), "read2": sorted(r2)}
+
+rule extract_umi_and_trim:
+    input: unpack(get_fastqs)
     output:
-        reads = temp("reads/trim/{sample}.fastq.gz")
-    threads: THREADS
+        "reads/trim/{sample}.fastq.gz"
     params:
-        barcode_len = config['barcode']['length']
-    conda: "envs/mpra_env.yaml"
-    shell:
-        "cutadapt -l {params.barcode_len} -j {threads} "
-        "-o {output.reads} {input.reads}"
+        bc_pattern = lambda wildcards: config['barcode']['pattern'],
+        umi_pattern = lambda wildcards: config['umi']['pattern']
+    log: "reads/trim/{sample}.log"
+    shell: 
+        "umi_tools extract --extract-method regex "
+        "--bc-pattern {params.bc_pattern} "
+        "--bc-pattern2 {params.umi_pattern} "
+        "--stdin {input.read1} --read2-in {input.read2} --stdout {output} --log {log}"
 
-
-def get_fqs(wildcards):
-
-
-    fq_prefix = os.path.join("reads/", wildcards.sample)
-    suffix = glob_wildcards(fq_prefix + "{suffix, .*R1.*}.fastq.gz")
-    if len(suffix.suffix) == 0:
-        return {'read1': fq_prefix + "_R1.fastq.gz",
-                'index1': fq_prefix + "_I1.fastq.gz",
-                'index2': fq_prefix + "_I2.fastq.gz"}
-    else :
-        return {'read1': fq_prefix + suffix.suffix[0] + ".fastq.gz",
-                'index1': fq_prefix + re.sub("R1", "I1", suffix.suffix[0]) + ".fastq.gz",
-                'index2': fq_prefix + re.sub("R1", "I2", suffix.suffix[0]) + ".fastq.gz"}
-
-
-
-def get_umi_end(wildcards):
-    if 'UMI_End' in samples and not pd.isnull(samples.UMI_End[wildcards.sample]):
-        return samples.UMI_End[wildcards.sample]
-    else:
-        return config['umi']['end']
-
-rule extract_umi_from_index:
-    input: unpack(get_fqs)
-    output:
-        temp("reads/umi/{sample}.fastq.gz")
-    params:
-        umi_len=config['umi']['length'],
-        umi_end=get_umi_end
-    conda: "envs/mpra_env.yaml"
-    shell:
-        "python3 scripts/extract_umi.py "
-        "--length {params.umi_len} --end {params.umi_end} --index_file {input.index2} "
-        "{input.read1} {output}"
 
 
 
@@ -162,7 +191,6 @@ rule bowtie_build:
         touch(LIBRARY_INDEX_DONEFILE)
     params:
         basename = LIBRARY_BASENAME
-    conda: "envs/mpra_env.yaml"
     shell:
         "bowtie-build {input.fasta} {params.basename}"
 
@@ -189,7 +217,6 @@ rule bowtie_align:
         index = LIBRARY_BASENAME,
         orientation = get_bc_orientation,
         mismatches = config['barcode']['mismatches']
-    conda: "envs/mpra_env.yaml"
     shell:
         "bowtie --sam -v {params.mismatches} -y --best {params.orientation} -t -p {threads} {params.index} {input.fastq} {output.sam}"
 
@@ -200,7 +227,6 @@ rule count_barcodes:
     output:
         counts="results/counts/{sample}.{method}.txt",
         log="reads/dedup/{sample}.{method}.log"
-    conda: "envs/mpra_env.yaml"
     shell:
         "umi_tools count --per-contig --method={wildcards.method} "
         "--log={output.log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
@@ -212,7 +238,6 @@ rule sam_to_bam_sort:
     output:
         "{directory}{sample}.bam"
     threads: THREADS
-    conda: "envs/mpra_env.yaml"
     shell:
         "samtools view -b --threads {threads} {input} | "
         "samtools sort -@ {threads}  -o {output}"
@@ -224,23 +249,8 @@ rule samtools_index:
     output:
         "{directory}{sample}.bam.bai"
     threads: THREADS
-    conda: "envs/mpra_env.yaml"
     shell:
         "samtools index -@ {threads} {input}"
-
-
-rule demulitplex:
-    input:
-        fastq=config['undemux']
-    output:
-        protected(expand("reads/{sample}_{suffix}.fastq.gz",
-        	suffix=['R1', 'I1', 'I2'],
-            sample=[s for s,i1,i2 in zip(SAMPLES, INDICES1, INDICES2) if not pd.isna(i1) and not pd.isna(i2)]))
-    params:
-        sample_file=config['samplesheet']
-    conda: "envs/mpra_env.yaml"
-    shell:
-        "python scripts/demultiplex.py --outdir reads/ {input.fastq} {params.sample_file}"
 
 
 

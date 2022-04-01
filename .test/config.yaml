@@ -3,22 +3,27 @@ samplesheet: samples.csv
 
 barcode_csv: test_mpra_barcode_ref.csv
 
-undemux: fastqs/test_mpra_pDNA_S0_L001_R1_001.fastq.gz
+#undemux: fastqs/test_mpra_pDNA_S0_L001_R1_001.fastq.gz
+
+fastqs: fastqs
+
 
 threads: 4
 
 # parameters for element barcode
 barcode:
-  length: 15 #
+  unit: R1
+  pattern: "'.{16}(?P<discard_1>.*)'"
   orientation: rev # relative to the read is the barcode in forward or reverse orientation
-  end: 5p # which end of the read contains the barcode
-  mismatches: 1 # maximum number of mismatches
+  mismatches: 1 # error rate/maximum number of mismatches
 
 # parameters for transcript UMI
 umi:
-  unit: I2 # R1/R2/I1/I2 - only implemented for I2
-  length: 12
-  end: 3p # 5p or 3p which end of the read/index is the UMI
+  unit: I2 # *S1_L001_<unit>_001.fastq.gz
+  pattern: "'(?P<discard_1>.*)(?P<umi_1>.{12})'"
+
+  # length: 12
+  # end: 3p # 5p or 3p which end of the read/index is the UMI
 
 dedup_methods: # unique/percentile/cluster/adjacency/directional
   - unique

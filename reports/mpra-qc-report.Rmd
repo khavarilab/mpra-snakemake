@@ -169,11 +169,11 @@ barcode_counts <- read_csv(snakemake@input$counts[[1]]) %>%
 
 ```{r}
 
-read_stats <- read_stats_raw %>% gather(step, count, -name, -sample) %>% 
-    group_by(name) %>% 
+read_stats <- read_stats_raw %>% gather(step, count, -id, -sample) %>% 
+    group_by(sample) %>% 
     mutate(percent_raw = count / count[step=="reads"])
 
-step_order <- colnames(read_stats_raw %>% select(-name, -sample))
+step_order <- colnames(read_stats_raw %>% select(-id, -sample))
 
 ```
 
@@ -188,12 +188,12 @@ message("read stats")
 
 
 pdna_read_stats <- read_stats %>% 
-        filter(name == "pDNA")
+        filter(str_detect(sample, "^pDNA"))
 
 if (nrow(pdna_read_stats) > 0) {
     pdna_gg <- pdna_read_stats %>% 
         ggplot(aes(x=factor(step, levels=step_order),
-                   y=count, group=name)) +
+                   y=count, group=sample)) +
         geom_line(show.legend=F) +
         geom_point(show.legend=F) +
         annotation_logticks(sides = 'l') +
@@ -211,14 +211,14 @@ if (nrow(pdna_read_stats) > 0) {
 
 
 sample_read_stats <- read_stats %>% 
-    filter(name != "pDNA")
+    filter(str_detect(sample, "^pDNA", negate = T))
 
 
 
 if (nrow(sample_read_stats) > 0) {
     sample_gg <- sample_read_stats %>% 
         ggplot(aes(x=factor(step, levels=step_order),
-                   y=count, group=name, color=name)) +
+                   y=count, group=sample, color=sample)) +
         geom_line(show.legend=F) +
         geom_point(show.legend=F) +
         annotation_logticks(sides = 'l') +
@@ -246,7 +246,7 @@ if (nrow(pdna_read_stats) > 0) {
     pdna_gg <- 
         pdna_read_stats %>% 
         ggplot(aes(x=factor(step, levels = step_order),
-                   y=percent_raw, group=name)) +
+                   y=percent_raw, group=sample)) +
         geom_line() +
         geom_point() +
         scale_y_continuous(labels = percent_format(accuracy=1),
@@ -262,9 +262,9 @@ if (nrow(sample_read_stats) > 0) {
 
     sample_gg <- 
         read_stats %>% 
-        filter(name != "pDNA") %>%
+        filter(str_detect(sample, "^pDNA", negate = T)) %>%
         ggplot(aes(x=factor(step, levels = step_order),
-                   y=percent_raw, group=name, color=name)) +
+                   y=percent_raw, group=sample, color=sample)) +
         geom_line(show.legend=F) +
         geom_point(show.legend=F) +
         scale_y_continuous(labels = percent_format(accuracy=1),
@@ -301,7 +301,7 @@ barcode_csv <- read_csv(snakemake@config$barcode_csv)
 
 
 pDNA_counts <- barcode_counts %>%
-        filter(sample == "pDNA") %>%
+        filter(str_detect(sample, "^pDNA")) %>%
         left_join(barcode_csv, .) %>%
         mutate(count = ifelse(is.na(count), 0, count)) 
 

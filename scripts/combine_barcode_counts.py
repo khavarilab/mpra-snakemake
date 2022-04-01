@@ -9,20 +9,18 @@ import HTSeq
 
 
 
-def parse_sample_files(sample_files, names):
+def parse_sample_files(sample_files):
     sample_file_dict = {}
 
     sample_files = sample_files.split(',')
-    if names is None:
-        names = [ os.path.splitext(os.path.basename(sample_file))[0]
+    sample_names = [ os.path.splitext(os.path.basename(sample_file))[0]
                                 for sample_file in sample_files ]
-    else:
-        names = names.split(',')
+    
 
-    for sample_file, name in zip(sample_files, names):
+    for sample_file, sample_name in zip(sample_files, sample_names):
         if not os.path.isfile(sample_file):
             sys.exit("Error: sample file " + sample_file + " not found")
-        sample_file_dict[name] = sample_file
+        sample_file_dict[sample_name] = sample_file
 
     return sample_file_dict
 
@@ -70,10 +68,10 @@ def write_counts_to_output(ref_dict, sample_count_dict, out_file):
 
 
 
-def collapse_barcode_counts(ref_file, sample_files, out_file, names):
+def collapse_barcode_counts(ref_file, sample_files, out_file):
 
 
-    sample_file_dict = parse_sample_files(sample_files, names)
+    sample_file_dict = parse_sample_files(sample_files)
 
     ref_dict = build_ref_dict(ref_file)
 
@@ -98,8 +96,8 @@ if __name__ == "__main__":
 
     # Optional arguments
 
-    parser.add_argument('--names', help='Comma-separated list of sample names',
-                        default=None, type=str)
+    # parser.add_argument('--names', help='Comma-separated list of sample names',
+    #                     default=None, type=str)
 
     args = parser.parse_args()
 
@@ -107,7 +105,7 @@ if __name__ == "__main__":
 ##############################################################################
 
 
-    collapse_barcode_counts(args.ref_file, args.sample_files, args.out_file, args.names)
+    collapse_barcode_counts(args.ref_file, args.sample_files, args.out_file)
 
 
 

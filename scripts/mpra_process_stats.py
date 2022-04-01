@@ -7,20 +7,24 @@ import re
 import gzip
 import glob
 import subprocess
+import pandas as pd
 
 
-def create_sample_dict(samples, names):
+def create_sample_dict(samples):
     sample_dict = {}
 
-    samples = samples.split(',')
-    if names is None:
-        names = samples
-    else:
-        names = names.split(',')
+    for sample, id in zip(samples.Sample, samples.ID):
+        sample_dict[sample] = {"id" : id}
 
-    for sample, name in zip(samples, names):
+    # samples = samples.split(',')
+    # if names is None:
+    #     names = samples
+    # else:
+    #     names = names.split(',')
+
+    # for sample, name in zip(samples, names):
         
-        sample_dict[sample] = {'name': name}
+    #     sample_dict[sample] = {'name': name}
 
     return sample_dict
 
@@ -61,13 +65,13 @@ def write_counts_to_output(samples_stats, out_file, dedup_keys):
 
     with open(out_file, 'w') as o:
 
-        print('sample', 'name', 'reads', 'mapped', *dedup_keys, sep=',', file=o)
+        print('sample', 'id', 'reads', 'mapped', *dedup_keys, sep=',', file=o)
 
         for sample in samples_stats.keys():
 
             sample_stats = samples_stats[sample]
 
-            print(sample, sample_stats['name'], sample_stats['reads'], sample_stats['mapped'],
+            print(sample, sample_stats['id'], sample_stats['reads'], sample_stats['mapped'],
                 *[sample_stats[d] if not sample_stats.get(d) is None else "" for d in dedup_keys],
                 sep=',', file=o)
 
@@ -76,17 +80,23 @@ def write_counts_to_output(samples_stats, out_file, dedup_keys):
 
 
 
-def process_stats(samples, fastq_dir, alns_dir, counts_dir, out_file, names):
+def process_stats(samples_csv, fastq_dir, alns_dir, counts_dir, out_file):
 
-    samples_stats = create_sample_dict(samples, names)
+
+    samples = pd.read_csv(samples_csv).set_index("Sample", drop=False)
+
+
+    samples_stats = create_sample_dict(samples)
 
     dedup_keys = []
 
     for sample in samples_stats.keys():
 
-        fastq_file = os.path.join(fastq_dir, sample + "_R1.fastq.gz")
-        if not os.path.isfile(fastq_file):
-            fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
+        sample_id = samples_stats[sample]['id']
+
+        fastq_file = os.path.join(fastq_dir, sample + ".fastq.gz")
+        # if not os.path.isfile(fastq_file):
+        #     fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
         alns_file = os.path.join(alns_dir, sample + ".bam")
         counts_files = glob.glob(os.path.join(counts_dir, sample + "*.txt"))
         
@@ -119,12 +129,12 @@ if __name__ == "__main__":
 
     parser.add_argument('out_file', help = 'Where to write output', type=str)
 
-    parser.add_argument('samples', help='Comma-separated list of samples', type=str)
+    parser.add_argument('samples_csv', help='Sample csv', type=str)
 
     # Optional arguments
 
     parser.add_argument('--fastq_dir', help = 'Where to find demultiplexed fastqs',
-                        default="reads/", type=str)
+                        default="reads/trim", type=str)
 
     parser.add_argument('--alns_dir', help = 'Where to find aligned bam files',
                         default="reads/alns/", type=str)
@@ -132,17 +142,13 @@ if __name__ == "__main__":
     parser.add_argument('--counts_dir', help = 'Where to find deduped count files',
                         default="results/counts/", type=str)
 
-    parser.add_argument('--names', help='Comma-separated list of sample names',
-                        default=None, type=str)
-
     args = parser.parse_args()
 
 
 ##############################################################################
 
 
-    process_stats(args.samples, args.fastq_dir, args.alns_dir, args.counts_dir,
-        args.out_file, args.names)
+    process_stats(args.samples_csv, args.fastq_dir, args.alns_dir, args.counts_dir, args.out_file)
 
 
 
