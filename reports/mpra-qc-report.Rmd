@@ -84,7 +84,7 @@ pretty_log10_limits <- function(x) {
     options_upper_x <- c(10^floor(max_x), 2*10^(floor(max_x)),
                          5*10^floor(max_x), 10^ceiling(max_x))
     upper_x <- min(options_upper_x[options_upper_x >= 10^max_x])
-    min_x <- log10(min(x))
+    min_x <- log10(max(x, 1))
     options_lower_x <- c(10^floor(min_x), 2*10^(floor(min_x)),
                          5*10^floor(min_x), 10^ceiling(min_x))
     lower_x <- max(options_lower_x[options_lower_x <= 10^min_x])
@@ -169,9 +169,14 @@ barcode_counts <- read_csv(snakemake@input$counts[[1]]) %>%
 
 ```{r}
 
-read_stats <- read_stats_raw %>% gather(step, count, -id, -sample) %>% 
+read_stats <- read_stats_raw %>%
+    select(!id) %>%
+    pivot_longer(!sample, names_to = "step", values_to = "count") %>%
     group_by(sample) %>% 
-    mutate(percent_raw = count / count[step=="reads"])
+    mutate(percent_raw = count / count[step=="reads"]) %>%
+    ungroup
+
+write_csv(read_stats, "results/tmp.csv")
 
 step_order <- colnames(read_stats_raw %>% select(-id, -sample))
 
@@ -187,8 +192,12 @@ step_order <- colnames(read_stats_raw %>% select(-id, -sample))
 message("read stats")
 
 
+
 pdna_read_stats <- read_stats %>% 
         filter(str_detect(sample, "^pDNA"))
+
+
+
 
 if (nrow(pdna_read_stats) > 0) {
     pdna_gg <- pdna_read_stats %>% 
@@ -212,7 +221,6 @@ if (nrow(pdna_read_stats) > 0) {
 
 sample_read_stats <- read_stats %>% 
     filter(str_detect(sample, "^pDNA", negate = T))
-
 
 
 if (nrow(sample_read_stats) > 0) {
