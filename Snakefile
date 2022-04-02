@@ -87,7 +87,7 @@ rule combine_counts:
         input_string = ','.join(expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES))
     shell:
         "python scripts/combine_barcode_counts.py {params.library_fasta} "
-        "{params.input_string} {output}"
+        "{params.input_string} {output.combined_csv}"
         
 
 # rule trim_reads:
