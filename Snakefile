@@ -44,6 +44,7 @@ wildcard_constraints:
     sample="[^\/]+",
     fqsuffix="_[RI]\d_\d{3}"
 
+localrules: all
 
 rule all:
     input:
