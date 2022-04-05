@@ -4,12 +4,12 @@ channels:
   - bioconda
   - defaults
 dependencies:
-  - snakemake
+  - snakemake>=7.3.6
   - biopython
   - bowtie
   - samtools
   - htseq
-  - umi_tools
+  - umi_tools>=1.1.2
   - cutadapt
   - python-levenshtein
   - r-base
@@ -18,5 +18,7 @@ dependencies:
   - r-tidyverse
   - r-plyr
   - bioconductor-biostrings
+  - bioconductor-genomeinfodb
+  - bioconductor-genomeinfodbdata
   - r-cowplot
   - r-ggrepel

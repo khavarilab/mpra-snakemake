@@ -85,9 +85,12 @@ rule combine_counts:
         library_fasta = "ref/barcodes.fa",
         samples = ','.join(SAMPLES),
         input_string = ','.join(expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES))
+    log: "results/mpra_count_table.{method}.log"
+    resources:
+        mem_mb= 4000
     shell:
         "python scripts/combine_barcode_counts.py {params.library_fasta} "
-        "{params.input_string} {output.combined_csv}"
+        "{params.input_string} {output.combined_csv} > {log} 2>&1"
         
 
 # rule trim_reads:
@@ -214,13 +217,17 @@ rule bowtie_align:
         fastq = "reads/trim/{sample}.fastq.gz"
     output:
         sam = temp("reads/alns/{sample}.sam")
-    threads: THREADS
     params:
         index = LIBRARY_BASENAME,
         orientation = get_bc_orientation,
         mismatches = config['barcode']['mismatches']
+    log: "reads/alns/{sample}.log"
+    threads: THREADS
+    resources:
+        mem_mb = 4000
     shell:
-        "bowtie --sam -v {params.mismatches} -y --best {params.orientation} -t -p {threads} {params.index} {input.fastq} {output.sam}"
+        "bowtie --sam -v {params.mismatches} -y --best {params.orientation} "
+        "-t -p {threads} {params.index} {input.fastq} {output.sam} > {log} 2>&1"
 
 rule count_barcodes:
     input:

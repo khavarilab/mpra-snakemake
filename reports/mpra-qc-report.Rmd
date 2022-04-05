@@ -84,7 +84,7 @@ pretty_log10_limits <- function(x) {
     options_upper_x <- c(10^floor(max_x), 2*10^(floor(max_x)),
                          5*10^floor(max_x), 10^ceiling(max_x))
     upper_x <- min(options_upper_x[options_upper_x >= 10^max_x])
-    min_x <- log10(max(x, 1))
+    min_x <- log10(max(min(x), 1))
     options_lower_x <- c(10^floor(min_x), 2*10^(floor(min_x)),
                          5*10^floor(min_x), 10^ceiling(min_x))
     lower_x <- max(options_lower_x[options_lower_x <= 10^min_x])
