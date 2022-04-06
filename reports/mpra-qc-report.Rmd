@@ -176,7 +176,6 @@ read_stats <- read_stats_raw %>%
     mutate(percent_raw = count / count[step=="reads"]) %>%
     ungroup
 
-write_csv(read_stats, "results/tmp.csv")
 
 step_order <- colnames(read_stats_raw %>% select(-id, -sample))
 

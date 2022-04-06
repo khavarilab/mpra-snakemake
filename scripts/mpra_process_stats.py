@@ -98,7 +98,7 @@ def process_stats(samples_csv, fastq_dir, alns_dir, counts_dir, out_file):
         # if not os.path.isfile(fastq_file):
         #     fastq_file = glob.glob(os.path.join(fastq_dir, sample + "*R1*.fastq.gz"))[0]
         alns_file = os.path.join(alns_dir, sample + ".bam")
-        counts_files = glob.glob(os.path.join(counts_dir, sample + "*.txt"))
+        counts_files = glob.glob(os.path.join(counts_dir, "*", sample + ".txt"))
         
 
         samples_stats[sample]['reads'] = collect_fastq_count(fastq_file)
@@ -106,10 +106,9 @@ def process_stats(samples_csv, fastq_dir, alns_dir, counts_dir, out_file):
         
 
         for count_file in counts_files:
-            dedup_method = re.search(sample + "\.?(.*).txt", count_file).group(1)
+            dedup_method = os.path.basename(os.path.dirname(count_file))
             dedup_key = "dedup"
-            if dedup_method != "":
-                dedup_key += "_" + dedup_method
+            dedup_key += "_" + dedup_method
             if not dedup_key in dedup_keys: dedup_keys.append(dedup_key)
             samples_stats[sample][dedup_key] = collect_dedup_count(count_file)
 

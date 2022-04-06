@@ -67,7 +67,7 @@ rule create_report:
 rule get_process_stats:
     input:
         alns=expand("reads/alns/{sample}.bam", sample=SAMPLES),
-        dedup=expand("results/counts/{sample}.{method}.txt", sample=SAMPLES, method=config['dedup_methods'])
+        dedup=expand("results/counts/{method}/{sample}.txt", sample=SAMPLES, method=config['dedup_methods'])
     output:
         "results/mpra_reads_stats.csv"
     # params:
@@ -79,13 +79,13 @@ rule get_process_stats:
 
 rule combine_counts:
     input:
-        expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES)
+        expand("results/counts/{{method}}/{sample}.txt",sample=SAMPLES)
     output:
         combined_csv = "results/mpra_count_table.{method}.csv"
     params:
         library_fasta = "ref/barcodes.fa",
         samples = ','.join(SAMPLES),
-        input_string = ','.join(expand("results/counts/{sample}.{{method}}.txt",sample=SAMPLES))
+        input_string = ','.join(expand("results/counts/{{method}}/{sample}.txt",sample=SAMPLES))
     log: "results/mpra_count_table.{method}.log"
     resources:
         mem_mb= 4000
@@ -235,11 +235,11 @@ rule count_barcodes:
         bam="reads/alns/{sample}.bam",
         bamidx="reads/alns/{sample}.bam.bai"
     output:
-        counts="results/counts/{sample}.{method}.txt",
-        log="reads/dedup/{sample}.{method}.log"
+        counts="results/counts/{method}/{sample}.txt",
+    log: "results/counts/{method}/{sample}.log"
     shell:
         "umi_tools count --per-contig --method={wildcards.method} "
-        "--log={output.log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
+        "--log={log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
         "--stdin={input.bam} --stdout={output.counts}"
 
 rule sam_to_bam_sort:
