@@ -1,0 +1,72 @@
+
+
+log <- file(snakemake@log[[1]], open="wt")
+sink(log, type = "message")
+sink(log, type = "output")
+
+
+library(MPRAnalyze)
+library(magrittr)
+library(tidyverse)
+
+source("lib/run_mpranalyze.R")
+
+############ Parameters ###########
+
+out_dir <- snakemake@params$out_dir
+cores <- snakemake@threads
+
+output <- snakemake@output$results
+count_mat_csv <- snakemake@input$counts
+
+analysis_config <- snakemake@config$mpranalyze[[snakemake@wildcards$analysis]]
+
+sample_csv <- analysis_config$sample_csv
+element_csv <- analysis_config$element_csv
+group <- analysis_config$element_group
+element_variables <- analysis_config$element_variables
+sample_id <- analysis_config$sample_id
+sample_variables <- analysis_config$sample_variables
+variable_levels <- analysis_config$variable_levels
+
+min_barcodes <- analysis_config$min_barcodes
+
+dna_design <- as.formula(analysis_config$dna_design)
+rna_design <- as.formula(analysis_config$rna_design)
+reduced_design <- as.formula(analysis_config$reduced_design)
+
+#################################
+
+dir.create(out_dir, recursive = T)
+
+count_mat <- read_csv(count_mat_csv)
+sample_metadata <- read_csv(sample_csv)
+element_metadata <- read_csv(element_csv)
+
+
+
+mpra_results <- run_mpranalyze(
+	count_mat = count_mat,
+	sample_metadata = sample_metadata,
+	element_metadata = element_metadata,
+	dna_design = dna_design,
+	rna_design = rna_design,
+	reduced_design = reduced_design,
+	group = group,
+	element_variables = element_variables,
+	sample_id = sample_id,
+	sample_variables = sample_variables,
+	variable_levels = variable_levels,
+	min_barcodes = min_barcodes,
+	cores = cores
+	)
+
+write_csv(mpra_results, output)
+
+
+
+
+
+
+
+

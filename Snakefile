@@ -48,16 +48,29 @@ localrules: all
 
 rule all:
     input:
-        expand("results/mpra_count_table.{method}.csv", method=config['dedup_methods']),
+        expand("results/counts/mpra_count_table.{method}.csv", method=config['dedup_methods']),
         "results/mpra_reads_stats.csv",
-        "results/mpra-qc-report.html"
+        "results/mpra-qc-report.html",
+        expand("results/mpranalyze/{analysis}_mpra_results.csv", analysis=config['mpranalyze'].keys())
     run:
         print("hello world! we did it!")
+
+rule mpranaylze:
+    input:
+        counts = lambda wildcards: "results/counts/mpra_count_table." + config['mpranalyze'][wildcards.analysis]['umi_method'] + ".csv"
+    output:
+        results = "results/mpranalyze/{analysis}_mpra_results.csv"
+    params:
+        out_dir = "results/mpranalyze/{analysis}"
+    threads: config['mpranalyze_threads']
+    conda: "envs/mpranalyze.yaml"
+    log: "results/mpranalyze/{analysis}_mpra_results.log"
+    script: "scripts/mpranalyze_wrapper.R"
 
 rule create_report:
     input:
         stats = "results/mpra_reads_stats.csv",
-        counts = expand("results/mpra_count_table.{method}.csv", method = config['dedup_methods'])
+        counts = expand("results/counts/mpra_count_table.{method}.csv", method = config['dedup_methods'])
     output:
         "results/mpra-qc-report.html"
     script:
@@ -81,12 +94,12 @@ rule combine_counts:
     input:
         expand("results/counts/{{method}}/{sample}.txt",sample=SAMPLES)
     output:
-        combined_csv = "results/mpra_count_table.{method}.csv"
+        combined_csv = "results/counts/mpra_count_table.{method}.csv"
     params:
         library_fasta = "ref/barcodes.fa",
         samples = ','.join(SAMPLES),
         input_string = ','.join(expand("results/counts/{{method}}/{sample}.txt",sample=SAMPLES))
-    log: "results/mpra_count_table.{method}.log"
+    log: "results/counts/mpra_count_table.{method}.log"
     resources:
         mem_mb= 4000
     shell:

@@ -1,0 +1,10 @@
+*
+!.gitignore
+!scripts
+!lib
+!Snakefile
+!schemas
+!config.yaml
+!elements.csv
+!*samples.csv
+!test_mpra_barcode_ref

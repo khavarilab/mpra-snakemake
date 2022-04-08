@@ -31,3 +31,83 @@ dedup_methods: # unique/percentile/cluster/adjacency/directional
   - cluster
   - adjacency
   - directional
+
+mpranalyze_threads: 4
+
+mpranalyze:
+  full:
+    umi_method: directional
+    min_barcodes: 5
+    sample_csv: samples.csv
+    element_csv: elements.csv
+    element_group: element_group
+    element_variables:
+      - allele
+    sample_id: Sample
+    sample_variables:
+      - timepoint
+    variable_levels:
+      allele:
+        - ref
+        - alt
+      timepoint:
+        - D0
+        - D3
+        - D6
+    dna_design: "~ barcode"
+    rna_design: "~ timepoint + allele + timepoint:allele"
+    reduced_design: "~ timepoint + allele"
+
+  D0:
+    umi_method: directional
+    min_barcodes: 5
+    sample_csv: D0_samples.csv
+    element_csv: elements.csv
+    element_group: element_group
+    element_variables:
+      - allele
+    sample_id: Sample
+    sample_variables:
+    variable_levels:
+      allele:
+        - ref
+        - alt
+    dna_design: "~ barcode"
+    rna_design: "~ allele"
+    reduced_design: "~ 1"
+  D3:
+    umi_method: directional
+    min_barcodes: 5
+    sample_csv: D3_samples.csv
+    element_csv: elements.csv
+    element_group: element_group
+    element_variables:
+      - allele
+    sample_id: Sample
+    sample_variables:
+    variable_levels:
+      allele:
+        - ref
+        - alt
+    dna_design: "~ barcode"
+    rna_design: "~ allele"
+    reduced_design: "~ 1"
+  D6:
+    umi_method: directional
+    min_barcodes: 5
+    sample_csv: D6_samples.csv
+    element_csv: elements.csv
+    element_group: element_group
+    element_variables:
+      - allele
+    sample_id: Sample
+    sample_variables:
+    variable_levels:
+      allele:
+        - ref
+        - alt
+    dna_design: "~ barcode"
+    rna_design: "~ allele"
+    reduced_design: "~ 1"
+
+

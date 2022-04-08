@@ -1,0 +1,150 @@
+
+
+run_mpranalyze <- function(...) {
+
+    bp_obj <- BiocParallel::MulticoreParam(workers = cores, progressbar = T)
+
+    pDNA_names <- colnames(count_mat) %>% str_subset("^pDNA") %>% setdiff(c("id"))
+
+    # Transform pDNA counts into long-format data frame
+    dna_data <-
+        count_mat %>%
+        select(id, starts_with("pDNA")) %>%
+        inner_join(element_metadata) %>%
+        pivot_longer(all_of(pDNA_names), names_to = "sample", values_to = "count") %>%
+        mutate(barcode = paste(!!!syms(element_variables), barcode, sep = ".")) %>%
+        mutate(column = paste(sample, barcode, sep = "."))
+
+    # Ensure that all groups have sufficient non-zero barcode counts
+    # summed across all pDNA samples.
+    # E.g. if you are comparing ref and alt alleles,
+    # both the ref and alt allele must have at least min_barcodes non-zero counts
+    sufficient_barcodes <- dna_data %>%
+        group_by(across(!sample & !column & !count)) %>%
+        summarise(count = sum(count)) %>%
+        group_by(across(all_of(c(group, element_variables)))) %>%
+        summarise(non_zeros = sum(count > 0)) %>%
+        group_by(across(all_of(group))) %>%
+        filter(all(non_zeros >= min_barcodes)) %>%
+        ungroup
+
+
+
+    # Convert pDNA counts into matrix/wide-format
+    dna_counts <- dna_data %>%
+        filter(!!sym(group) %in% sufficient_barcodes[[group]]) %>%
+        select(all_of(c(group, "count", "column"))) %>%
+        pivot_wider(names_from = "column", values_from = "count") %>%
+        as.data.frame() %>%
+        set_rownames(.[[group]]) %>%
+        select(!all_of(group))
+
+    # Create pDNA annotation data frame
+    dna_annot <- dna_data %>%
+        distinct(column, sample, barcode) %>%
+        as.data.frame() %>%
+        set_rownames(.$column) %>%
+        select(-column)
+
+
+    sample_names <- colnames(count_mat) %>% str_subset("^pDNA", negate = T) %>% setdiff(c("id"))
+
+    # Transform RNA counts into long-format data frame
+    rna_data <- count_mat %>%
+        select(!starts_with("pDNA")) %>%
+        inner_join(element_metadata) %>%
+        pivot_longer(all_of(sample_names), names_to = "sample", values_to = "count") %>%
+        filter(!!sym(group) %in% rownames(dna_counts)) %>%
+        mutate(barcode = paste(!!!syms(element_variables), barcode, sep = ".")) %>%
+        mutate(column = paste(sample, barcode, sep = "."))
+
+    # Convert RNA counts into matrix/wide-format
+    rna_counts <- rna_data %>%
+        select(all_of(c(group, "count", "column"))) %>%
+        pivot_wider(names_from = "column", values_from = "count") %>%
+        as.data.frame() %>%
+        set_rownames(.[[group]]) %>%
+        select(!all_of(group))
+
+    # Create RNA annotation data frame
+    rna_annot <- rna_data %>%
+        distinct(sample, column, !!!syms(element_variables), barcode) %>%
+        left_join(sample_metadata, by = c(sample = sample_id)) %>%
+        mutate(across(all_of(names(variable_levels)), ~ factor(.x, levels = variable_levels[[cur_column()]]))) %>%
+        as.data.frame() %>%
+        set_rownames(.$column) %>%
+        select(-column)
+
+    # Initialize MPRA object
+    mpra_obj <- MpraObject(dnaCounts = as.matrix(dna_counts),
+                           rnaCounts = as.matrix(rna_counts),
+                           dnaAnnot = dna_annot,
+                           rnaAnnot = rna_annot,
+                           BPPARAM = bp_obj)
+
+    # Estimate depth for pDNA samples
+    mpra_obj <- estimateDepthFactors(mpra_obj, lib.factor = "sample",
+                                     which.lib = "dna",
+                                     depth.estimator = "uq")
+    # Estimate depth for RNA samples
+    mpra_obj <- estimateDepthFactors(mpra_obj, lib.factor = "sample",
+                                     which.lib = "rna",
+                                     depth.estimator = "uq")
+
+    # Fit MPRA models
+    mpra_obj <- analyzeComparative(obj = mpra_obj,
+                                   dnaDesign = dna_design,
+                                   rnaDesign = rna_design,
+                                   reducedDesign = reduced_design,
+                                   fit.se = T)
+
+
+
+    full_params <- getModelParameters_RNA(mpra_obj) %>% colnames %>% setdiff("disp")
+    reduced_params <- getModelParameters_RNA(mpra_obj, full = F) %>% colnames %>% setdiff("disp")
+    test_params <- setdiff(full_params, reduced_params)
+
+    # Extract fitted parameters
+    mpra_params <- getModelParameters_RNA(mpra_obj) %>%
+        as_tibble(rownames = "element_group")
+    mpra_se <- mpra_obj@modelFits$r.se %>%
+        set_colnames(c("disp", colnames(mpra_obj@designs@rnaFull))) %>%
+        as_tibble(rownames = "element_group")
+
+    # Calculate significance of individual model coefficients
+    # against null hypothesis that they are drawn from standard normal
+    mpra_param_tests <-
+        full_join(mpra_params %>%
+                      select(!disp) %>%
+                      pivot_longer(!element_group, names_to = "parameter", values_to = "estimate"),
+                  mpra_se %>%
+                      select(!disp) %>%
+                      pivot_longer(!element_group, names_to = "parameter", values_to = "se")) %>%
+        group_by(parameter) %>%
+        mutate(pval = pchisq(q = (estimate/se)^2, df = 1, lower.tail = FALSE)) %>%
+        mutate(fdr = p.adjust(pval, method = 'fdr')) %>%
+        select(!estimate) %>%
+        pivot_wider(id_cols = element_group,
+                    names_from = parameter,
+                    values_from = c(se, pval, fdr),
+                    names_glue = "{parameter}_{.value}")
+
+
+    param_names <- full_params
+    param_test_names <- map(full_params, ~ paste(., c("se", "pval", "fdr"), sep = "_"))
+
+    # Perform LRT on reduced v full model and combine results
+    mpra_results <- testLrt(mpra_obj) %>%
+        as_tibble(rownames = "element_group") %>%
+        left_join(mpra_params) %>%
+        left_join(mpra_param_tests) %>%
+        reduce2(
+            .x = param_names,
+            .y = param_test_names,
+            .f = function(df, x, y) relocate(df, all_of(y), .after = all_of(x)),
+            .init = .
+        )
+
+    return(mpra_results)
+    
+}
