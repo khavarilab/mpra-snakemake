@@ -62,11 +62,11 @@ rule mpranaylze:
         results = "results/mpranalyze/{analysis}_mpra_results.csv"
     params:
         out_dir = "results/mpranalyze/{analysis}"
-    threads: config['mpranalyze_threads']
+    threads: lambda wildcards: config['mpranalyze'][wildcards.analysis]['threads'] if "threads" in config['mpranalyze'][wildcards.analysis].keys() else config['threads']
     conda: "envs/mpranalyze.yaml"
     log: "results/mpranalyze/{analysis}_mpra_results.log"
     resources:
-        mem_mb = 2000*config['mpranalyze_threads']
+        mem_mb = lambda wildcards, threads: 2000*threads
     script: "scripts/mpranalyze_wrapper.R"
 
 rule create_report:

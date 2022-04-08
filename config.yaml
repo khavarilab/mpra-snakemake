@@ -32,10 +32,10 @@ dedup_methods: # unique/percentile/cluster/adjacency/directional
   - adjacency
   - directional
 
-mpranalyze_threads: 4
 
 mpranalyze:
   full:
+    threads: 8
     umi_method: directional
     min_barcodes: 5
     sample_csv: samples.csv
