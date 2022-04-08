@@ -91,18 +91,38 @@ run_mpranalyze <- function(...) {
                                      which.lib = "rna",
                                      depth.estimator = "uq")
 
-    # Fit MPRA models
-    mpra_obj <- analyzeComparative(obj = mpra_obj,
-                                   dnaDesign = dna_design,
-                                   rnaDesign = rna_design,
-                                   reducedDesign = reduced_design,
-                                   fit.se = T)
+    if (force_nested) {
+        # Fit MPRA models
+        mpra_obj <- analyzeComparative(obj = mpra_obj,
+                                       dnaDesign = dna_design,
+                                       rnaDesign = rna_design,
+                                       reducedDesign = reduced_design,
+                                       fit.se = T)
+        mpra_lrt <- testLrt(mpra_obj) %>% as_tibble(rownames = "element_group")
+
+        full_params <- getModelParameters_RNA(mpra_obj) %>% colnames %>% setdiff("disp")
+        reduced_params <- getModelParameters_RNA(mpra_obj, full = F) %>% colnames %>% setdiff("disp")
+        test_params <- setdiff(full_params, reduced_params)
+    
+    } else {
+        source("lib/lrt_test.R")
+        mpra_obj <- analyzeComparative(obj = mpra_obj,
+                                       dnaDesign = dna_design,
+                                       rnaDesign = rna_design,
+                                       fit.se = T)
+        mpra_obj_red <- analyzeComparative(obj = mpra_obj,
+                                           dnaDesign = dna_design,
+                                           rnaDesign = reduced_design,
+                                           fit.se = T)
+        mpra_lrt <- lrt_test(mpra_obj, mpra_obj_red) %>% as_tibble(rownames = "element_group")
+
+        full_params <- getModelParameters_RNA(mpra_obj) %>% colnames %>% setdiff("disp")
+        reduced_params <- getModelParameters_RNA(mpra_obj_red) %>% colnames %>% setdiff("disp")
+        test_params <- setdiff(full_params, reduced_params)
+    }
+    
 
 
-
-    full_params <- getModelParameters_RNA(mpra_obj) %>% colnames %>% setdiff("disp")
-    reduced_params <- getModelParameters_RNA(mpra_obj, full = F) %>% colnames %>% setdiff("disp")
-    test_params <- setdiff(full_params, reduced_params)
 
     # Extract fitted parameters
     mpra_params <- getModelParameters_RNA(mpra_obj) %>%
@@ -134,8 +154,7 @@ run_mpranalyze <- function(...) {
     param_test_names <- map(full_params, ~ paste(., c("se", "pval", "fdr"), sep = "_"))
 
     # Perform LRT on reduced v full model and combine results
-    mpra_results <- testLrt(mpra_obj) %>%
-        as_tibble(rownames = "element_group") %>%
+    mpra_results <- mpra_lrt %>%
         left_join(mpra_params) %>%
         left_join(mpra_param_tests) %>%
         reduce2(

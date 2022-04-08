@@ -35,6 +35,8 @@ dna_design <- as.formula(analysis_config$dna_design)
 rna_design <- as.formula(analysis_config$rna_design)
 reduced_design <- as.formula(analysis_config$reduced_design)
 
+force_nested <- analysis_config$force_nested
+
 #################################
 
 dir.create(out_dir, recursive = T)
@@ -42,8 +44,6 @@ dir.create(out_dir, recursive = T)
 count_mat <- read_csv(count_mat_csv)
 sample_metadata <- read_csv(sample_csv)
 element_metadata <- read_csv(element_csv)
-
-
 
 mpra_results <- run_mpranalyze(
 	count_mat = count_mat,
@@ -58,6 +58,7 @@ mpra_results <- run_mpranalyze(
 	sample_variables = sample_variables,
 	variable_levels = variable_levels,
 	min_barcodes = min_barcodes,
+	force_nested = force_nested,
 	cores = cores
 	)
 

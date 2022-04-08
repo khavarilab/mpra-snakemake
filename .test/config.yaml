@@ -57,6 +57,7 @@ mpranalyze:
     dna_design: "~ barcode"
     rna_design: "~ timepoint + allele + timepoint:allele"
     reduced_design: "~ timepoint + allele"
+    force_nested: True # use caution if False
 
   D0:
     umi_method: directional
@@ -75,6 +76,8 @@ mpranalyze:
     dna_design: "~ barcode"
     rna_design: "~ allele"
     reduced_design: "~ 1"
+    force_nested: True # use caution if False
+
   D3:
     umi_method: directional
     min_barcodes: 5
@@ -92,6 +95,7 @@ mpranalyze:
     dna_design: "~ barcode"
     rna_design: "~ allele"
     reduced_design: "~ 1"
+    force_nested: True # use caution if False
   D6:
     umi_method: directional
     min_barcodes: 5
@@ -109,5 +113,6 @@ mpranalyze:
     dna_design: "~ barcode"
     rna_design: "~ allele"
     reduced_design: "~ 1"
+    force_nested: True # use caution if False
 
 
