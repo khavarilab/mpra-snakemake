@@ -49,6 +49,7 @@ mpra_results <- run_mpranalyze(
 	count_mat = count_mat,
 	sample_metadata = sample_metadata,
 	element_metadata = element_metadata,
+	out_dir = out_dir,
 	dna_design = dna_design,
 	rna_design = rna_design,
 	reduced_design = reduced_design,

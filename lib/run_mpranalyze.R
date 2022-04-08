@@ -124,6 +124,7 @@ run_mpranalyze <- function(...) {
     
 
 
+    write_rds(mpra_obj, file.path(out_dir, "mpra_obj.rds"))
 
     # Extract fitted parameters
     mpra_params <- getModelParameters_RNA(mpra_obj) %>%
