@@ -54,6 +54,7 @@ run_mpranalyze <- function(...) {
         select(!starts_with("pDNA")) %>%
         inner_join(element_metadata) %>%
         pivot_longer(all_of(sample_names), names_to = "sample", values_to = "count") %>%
+        filter(sample %in% sample_metadata[[sample_id]]) %>%
         filter(!!sym(group) %in% rownames(dna_counts)) %>%
         mutate(barcode = paste(!!!syms(element_variables), barcode, sep = ".")) %>%
         mutate(column = paste(sample, barcode, sep = "."))
@@ -69,7 +70,7 @@ run_mpranalyze <- function(...) {
     # Create RNA annotation data frame
     rna_annot <- rna_data %>%
         distinct(sample, column, !!!syms(element_variables), barcode) %>%
-        left_join(sample_metadata, by = c(sample = sample_id)) %>%
+        inner_join(sample_metadata, by = c(sample = sample_id)) %>%
         mutate(across(all_of(names(variable_levels)), ~ factor(.x, levels = variable_levels[[cur_column()]]))) %>%
         as.data.frame() %>%
         set_rownames(.$column) %>%
