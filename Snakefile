@@ -65,6 +65,8 @@ rule mpranaylze:
     threads: config['mpranalyze_threads']
     conda: "envs/mpranalyze.yaml"
     log: "results/mpranalyze/{analysis}_mpra_results.log"
+    resources:
+        mem_mb = 2000*config['mpranalyze_threads']
     script: "scripts/mpranalyze_wrapper.R"
 
 rule create_report:
