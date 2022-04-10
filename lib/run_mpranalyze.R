@@ -4,7 +4,37 @@ run_mpranalyze <- function(...) {
 
     bp_obj <- BiocParallel::MulticoreParam(workers = cores, progressbar = T)
 
+    if (! group %in% colnames(element_metadata)) {
+        stop("Error: element_group, ", group, ", not in column of element metadata.")
+    }
+
+    if (! sample_id %in% colnames(sample_metadata)) {
+        stop("Error: sample_id, ", sample_id, ", not in column of sample metadata")
+    }
+
+    if (! all(names(variable_levels) %in% c(colnames(element_metadata), colnames(sample_metadata)))) {
+        stop("Error: variables not in element or sample metadata: ",
+            paste(setdiff(names(variable_levels), c(colnames(element_metadata), colnames(sample_metadata)))))
+    }
+
+    if (! "id" %in% names(element_metadata)) {
+        stop("Error: id must be a column name in element metadata")
+    }
+
+    if (! "barcode" %in% names(element_metadata)) {
+        stop("Error: barcode must be a column name in element metadata")
+    }
+
+    if (! all(sample_metadata[[sample_id]] %in% colnames(count_mat))) {
+        stop("Error: not all samples in sample metadata were found in count matrix.")
+    }
+
     pDNA_names <- colnames(count_mat) %>% str_subset("^pDNA") %>% setdiff(c("id"))
+
+    if (length(pDNA_names) < 1) {
+        stop("Error: no pDNA samples")
+    }
+
 
     # Transform pDNA counts into long-format data frame
     dna_data <-
@@ -48,6 +78,10 @@ run_mpranalyze <- function(...) {
 
 
     sample_names <- colnames(count_mat) %>% str_subset("^pDNA", negate = T) %>% setdiff(c("id"))
+
+    if (length(sample_names) < 1) {
+        stop("Error: no RNA samples")
+    }
 
     # Transform RNA counts into long-format data frame
     rna_data <- count_mat %>%

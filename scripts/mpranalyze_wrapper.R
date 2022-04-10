@@ -1,15 +1,20 @@
 
-
-log <- file(snakemake@log[[1]], open="wt")
-sink(log, type = "message")
-sink(log, type = "output")
-
+if (!interactive()) {
+  readr::write_rds(snakemake, file.path(snakemake@params$out_dir, "snakemake.rds"))
+  log <- file(snakemake@log[[1]], open="wt")
+  sink(log, type = "message")
+  sink(log, type = "output")
+} else {
+  setwd(here::here(".test"))
+  snakemake <- readr::read_rds("results/mpranalyze/full/snakemake.rds")
+}
 
 library(MPRAnalyze)
 library(magrittr)
 library(tidyverse)
 
 source("lib/run_mpranalyze.R")
+
 
 ############ Parameters ###########
 
