@@ -1,5 +1,6 @@
 
 if (!interactive()) {
+  dir.create(snakemake@params$out_dir, recursive = T)
   readr::write_rds(snakemake, file.path(snakemake@params$out_dir, "snakemake.rds"))
   log <- file(snakemake@log[[1]], open="wt")
   sink(log, type = "message")
