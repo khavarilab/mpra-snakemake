@@ -29,7 +29,7 @@ run_mpranalyze <- function(...) {
         stop("Error: not all samples in sample metadata were found in count matrix.")
     }
 
-    pDNA_names <- colnames(count_mat) %>% str_subset("^pDNA") %>% setdiff(c("id"))
+    pDNA_names <- sample_metadata[[sample_id]] %>% str_subset("^pDNA") %>% setdiff(c("id"))
 
     if (length(pDNA_names) < 1) {
         stop("Error: no pDNA samples")
@@ -42,6 +42,7 @@ run_mpranalyze <- function(...) {
         select(id, starts_with("pDNA")) %>%
         inner_join(element_metadata) %>%
         pivot_longer(all_of(pDNA_names), names_to = "sample", values_to = "count") %>%
+        filter(sample %in% sample_metadata[[sample_id]]) %>%
         mutate(barcode = paste(!!!syms(element_variables), barcode, sep = ".")) %>%
         mutate(column = paste(sample, barcode, sep = "."))
 
@@ -77,7 +78,7 @@ run_mpranalyze <- function(...) {
         select(-column)
 
 
-    sample_names <- colnames(count_mat) %>% str_subset("^pDNA", negate = T) %>% setdiff(c("id"))
+    sample_names <- sample_metadata[[sample_id]] %>% str_subset("^pDNA", negate = T) %>% setdiff(c("id"))
 
     if (length(sample_names) < 1) {
         stop("Error: no RNA samples")
