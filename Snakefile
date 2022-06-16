@@ -253,7 +253,7 @@ rule count_barcodes:
         counts="results/counts/{method}/{sample}.txt",
     log: "results/counts/{method}/{sample}.log"
     resources:
-        mem_mb = 4000
+        mem_mb = 8000
     shell:
         "umi_tools count --per-contig --method={wildcards.method} "
         "--log={log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
