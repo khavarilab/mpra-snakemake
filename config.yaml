@@ -21,9 +21,7 @@ barcode:
 umi:
   unit: I2 # *S1_L001_<unit>_001.fastq.gz
   pattern: "'(?P<discard_1>.*)(?P<umi_1>.{12})'"
-
-  # length: 12
-  # end: 3p # 5p or 3p which end of the read/index is the UMI
+  # mem: 8000
 
 dedup_methods: # unique/percentile/cluster/adjacency/directional
   - unique
