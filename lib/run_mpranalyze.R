@@ -127,6 +127,11 @@ run_mpranalyze <- function(...) {
                                      which.lib = "rna",
                                      depth.estimator = "uq")
 
+    cat("running comparative analysis:\n",
+        "full design: ", rna_design, "\n",
+        "reduced design: ", reduced_design, "\n",
+        "random effects: ", random_effects, "\n")
+
     if (force_nested) {
         # Fit MPRA models
         mpra_obj <- analyzeComparative(obj = mpra_obj,
