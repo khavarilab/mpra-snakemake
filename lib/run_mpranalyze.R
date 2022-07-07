@@ -128,8 +128,8 @@ run_mpranalyze <- function(...) {
                                      depth.estimator = "uq")
 
     cat("running comparative analysis:\n",
-        "full design: ", rna_design, "\n",
-        "reduced design: ", reduced_design, "\n",
+        "full design: ", as.character(rna_design), "\n",
+        "reduced design: ", as.character(reduced_design), "\n",
         "random effects: ", random_effects, "\n")
 
     if (force_nested) {

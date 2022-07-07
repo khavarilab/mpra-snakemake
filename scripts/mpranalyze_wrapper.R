@@ -10,9 +10,6 @@ if (!interactive()) {
   snakemake <- readr::read_rds("results/mpranalyze/full/snakemake.rds")
 }
 
-if (! "MPRAnalyze" %in% installed.packages()) {
-	devtools::install_github("robinmeyers/MPRAnalyze", ref = "random-effects")
-}
 
 library(MPRAnalyze)
 library(magrittr)

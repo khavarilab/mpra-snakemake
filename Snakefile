@@ -55,8 +55,18 @@ rule all:
     run:
         print("hello world! we did it!")
 
+rule install_mpranalyze:
+    output: "results/mpranalyze/installed.done"
+    conda: "envs/mpranalyze.yaml"
+    shell:
+        """
+        R --vanilla -e 'if (! "MPRAnalyze" %in% installed.packages()) devtools::install_github("robinmeyers/MPRAnalyze", ref = "random-effects")'
+        touch {output}
+        """
+
 rule mpranaylze:
     input:
+        mpranalyze = "results/mpranalyze/installed.done",
         counts = lambda wildcards: "results/counts/mpra_count_table." + config['mpranalyze'][wildcards.analysis]['umi_method'] + ".csv"
     output:
         results = "results/mpranalyze/{analysis}_mpra_results.csv"
