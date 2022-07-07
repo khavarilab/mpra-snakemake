@@ -6,4 +6,5 @@ dependencies:
   - r-base
   - r-magrittr
   - r-tidyverse
-  - bioconductor-mpranalyze
+  - r-devtools
+  # - bioconductor-mpranalyze
