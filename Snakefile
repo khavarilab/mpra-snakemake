@@ -44,7 +44,7 @@ wildcard_constraints:
     sample="[^\/]+",
     fqsuffix="_[RI]\d_\d{3}"
 
-localrules: all
+localrules: all, install_mpranalyze
 
 rule all:
     input:

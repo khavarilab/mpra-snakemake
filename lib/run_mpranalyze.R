@@ -138,7 +138,7 @@ run_mpranalyze <- function(...) {
                                        dnaDesign = dna_design,
                                        rnaDesign = rna_design,
                                        reducedDesign = reduced_design,
-                                       random_effects = random_effects,
+                                       randomEffect = random_effects,
                                        fit.se = T)
         mpra_lrt <- testLrt(mpra_obj) %>% as_tibble(rownames = "element_group")
 
@@ -151,12 +151,12 @@ run_mpranalyze <- function(...) {
         mpra_obj <- analyzeComparative(obj = mpra_obj,
                                        dnaDesign = dna_design,
                                        rnaDesign = rna_design,
-                                       random_effects = random_effects,
+                                       randomEffect = random_effects,
                                        fit.se = T)
         mpra_obj_red <- analyzeComparative(obj = mpra_obj,
                                            dnaDesign = dna_design,
                                            rnaDesign = reduced_design,
-                                           random_effects = random_effects,
+                                           randomEffect = random_effects,
                                            fit.se = T)
         mpra_lrt <- lrt_test(mpra_obj, mpra_obj_red) %>% as_tibble(rownames = "element_group")
 
