@@ -44,6 +44,12 @@ min_barcodes <- analysis_config$min_barcodes
 dna_design <- as.formula(analysis_config$dna_design)
 rna_design <- as.formula(analysis_config$rna_design)
 reduced_design <- as.formula(analysis_config$reduced_design)
+if ("random_effects" %in% names(analysis_config)) {
+	random_effects <- analysis_config$random_effects	
+} else {
+	random_effects <- NULL
+}
+
 
 force_nested <- analysis_config$force_nested
 
@@ -63,6 +69,7 @@ mpra_results <- run_mpranalyze(
 	dna_design = dna_design,
 	rna_design = rna_design,
 	reduced_design = reduced_design,
+	random_effects = random_effects,
 	group = group,
 	element_variables = element_variables,
 	sample_id = sample_id,
