@@ -56,11 +56,11 @@ rule all:
         print("hello world! we did it!")
 
 rule install_mpranalyze:
-    output: "results/mpranalyze/installed.done"
+    output: temp("results/mpranalyze/installed.done")
     conda: "envs/mpranalyze.yaml"
     shell:
         """
-        R --vanilla -e 'if (! "MPRAnalyze" %in% installed.packages()) devtools::install_github("robinmeyers/MPRAnalyze", ref = "random-effects")'
+        R --vanilla -e 'devtools::install_github("robinmeyers/MPRAnalyze", ref = "random-effects")'
         touch {output}
         """
 
@@ -265,7 +265,7 @@ rule count_barcodes:
     resources:
         mem_mb = config['umi']['mem'] if 'mem' in config['umi'].keys() else 4000 #8000
     shell:
-        "umi_tools count --per-contig --method={wildcards.method} "
+        "umi_tools count --per-contig --chimeric-pairs discard --method={wildcards.method} "
         "--log={log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
         "--stdin={input.bam} --stdout={output.counts}"
 
