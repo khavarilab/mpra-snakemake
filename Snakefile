@@ -265,7 +265,7 @@ rule count_barcodes:
     resources:
         mem_mb = config['umi']['mem'] if 'mem' in config['umi'].keys() else 4000 #8000
     shell:
-        "umi_tools count --per-contig --chimeric-pairs discard --method={wildcards.method} "
+        "umi_tools count --per-contig --method={wildcards.method} "
         "--log={log} " #--output-stats=./dedup/{wildcards.sample}.{wildcards.method} "
         "--stdin={input.bam} --stdout={output.counts}"
 
