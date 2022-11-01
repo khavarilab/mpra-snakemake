@@ -30,6 +30,8 @@ dedup_methods: # unique/percentile/cluster/adjacency/directional
   - adjacency
   - directional
 
+pca:
+  color: timepoint
 
 mpranalyze:
   full:

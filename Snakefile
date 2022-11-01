@@ -49,6 +49,7 @@ localrules: all, install_mpranalyze
 rule all:
     input:
         expand("results/counts/mpra_count_table.{method}.csv", method=config['dedup_methods']),
+        expand("results/pca/{method}/pca.rds", method=config['dedup_methods']),
         "results/mpra_reads_stats.csv",
         "results/mpra-qc-report.html",
         expand("results/mpranalyze/{analysis}_mpra_results.csv", analysis=config['mpranalyze'].keys())
@@ -63,6 +64,22 @@ rule install_mpranalyze:
         R --vanilla -e 'devtools::install_github("robinmeyers/MPRAnalyze", ref = "random-effects")'
         touch {output}
         """
+
+rule pca:
+    input:
+        activity = "results/counts/mpra_activity_table.{method}.csv"
+    output:
+        rds = "results/pca/{method}/pca.rds"
+    params:
+        out_dir = "results/pca/{method}"
+    script: "scripts/mpra_pca.R"
+
+rule activity_table:
+    input:
+        counts = "results/counts/mpra_count_table.{method}.csv"
+    output:
+        activity = "results/counts/mpra_activity_table.{method}.csv"
+    script: "scripts/activity_table.R"
 
 rule mpranaylze:
     input:
