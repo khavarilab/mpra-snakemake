@@ -6,8 +6,8 @@ counts <- read_csv(snakemake@input$count)
 pdna_counts <- counts %>% select(id, starts_with("pDNA"))
 
 pdna_sum <- pdna_counts %>%
-	transmute(id = id,
-			  pdna = sum(c_across(starts_with("pDNA"))))
+    transmute(id = id,
+              pdna = rowSums(across(starts_with("pDNA"))))
 
 count_join <- counts %>%
 	select(id, !starts_with("pDNA")) %>%
