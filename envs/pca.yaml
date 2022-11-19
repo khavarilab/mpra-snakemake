@@ -1,0 +1,14 @@
+name: pca
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base
+  - r-magrittr
+  - r-tidyverse
+  - r-cowplot
+  - r-ggrepel
+  - r-ggExtra
+  - r-ggpointdensity
+  - bioconductor-DESeq2
+
