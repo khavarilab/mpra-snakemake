@@ -43,6 +43,7 @@ run_mpranalyze <- function(...) {
         inner_join(element_metadata) %>%
         pivot_longer(all_of(pDNA_names), names_to = "sample", values_to = "count") %>%
         filter(sample %in% sample_metadata[[sample_id]]) %>%
+        mutate(barcode_raw = barcode) %>%
         mutate(barcode = paste(!!!syms(element_variables), barcode, sep = ".")) %>%
         mutate(column = paste(sample, barcode, sep = "."))
 
@@ -91,6 +92,7 @@ run_mpranalyze <- function(...) {
         pivot_longer(all_of(sample_names), names_to = "sample", values_to = "count") %>%
         filter(sample %in% sample_metadata[[sample_id]]) %>%
         filter(!!sym(group) %in% rownames(dna_counts)) %>%
+        mutate(barcode_raw = barcode) %>%
         mutate(barcode = paste(!!!syms(element_variables), barcode, sep = ".")) %>%
         mutate(column = paste(sample, barcode, sep = "."))
 
@@ -126,6 +128,11 @@ run_mpranalyze <- function(...) {
     mpra_obj <- estimateDepthFactors(mpra_obj, lib.factor = "sample",
                                      which.lib = "rna",
                                      depth.estimator = "uq")
+
+    if (!is.null(random_effects)) {
+        mpra_obj <- estimateRandomEffectVariance(mpra_obj, lib.factor = "sample", rand.factor = random_effects)        
+    }
+    
 
     cat("running comparative analysis:\n",
         "full design: ", as.character(rna_design), "\n",
