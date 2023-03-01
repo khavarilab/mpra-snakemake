@@ -1,8 +1,25 @@
 
 
-run_mpranalyze <- function(...) {
+run_mpranalyze <- function(count_mat,
+                           sample_metadata,
+                           element_metadata,
+                           out_dir,
+                           dna_design,
+                           rna_design,
+                           reduced_design,
+                           random_effects = NULL,
+                           group,
+                           element_variables,
+                           sample_id,
+                           sample_variables,
+                           variable_levels,
+                           min_barcodes = 5,
+                           force_nested = T,
+                           cores = 1,
+                           run_fit = T) {
 
     bp_obj <- BiocParallel::MulticoreParam(workers = cores, progressbar = T)
+
 
     if (! group %in% colnames(element_metadata)) {
         stop("Error: element_group, ", group, ", not in column of element metadata.")
@@ -136,9 +153,13 @@ run_mpranalyze <- function(...) {
                                      depth.estimator = "uq")
 
     if (!is.null(random_effects)) {
-        mpra_obj <- estimateRandomEffectVariance(mpra_obj, lib.factor = "sample", rand.factor = random_effects)        
+        mpra_obj <- estimateRandomEffectVariance(mpra_obj, lib.factor = "sample", rand.factor = random_effects)
     }
-    
+
+
+    if (!run_fit) {
+      return(mpra_obj)
+    }
 
     cat("running comparative analysis:\n",
         "full design: ", as.character(rna_design), "\n",
@@ -158,7 +179,7 @@ run_mpranalyze <- function(...) {
         full_params <- getModelParameters_RNA(mpra_obj) %>% colnames %>% setdiff("disp")
         reduced_params <- getModelParameters_RNA(mpra_obj, full = F) %>% colnames %>% setdiff("disp")
         test_params <- setdiff(full_params, reduced_params)
-    
+
     } else {
         source("lib/lrt_test.R")
         mpra_obj <- analyzeComparative(obj = mpra_obj,
@@ -177,7 +198,7 @@ run_mpranalyze <- function(...) {
         reduced_params <- getModelParameters_RNA(mpra_obj_red) %>% colnames %>% setdiff("disp")
         test_params <- setdiff(full_params, reduced_params)
     }
-    
+
 
 
     write_rds(mpra_obj, file.path(out_dir, "mpra_obj.rds"))
@@ -223,5 +244,5 @@ run_mpranalyze <- function(...) {
         )
 
     return(mpra_results)
-    
+
 }
