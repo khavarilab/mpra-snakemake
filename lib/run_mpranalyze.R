@@ -36,6 +36,12 @@ run_mpranalyze <- function(...) {
     }
 
 
+    pDNA_sums <- rowSums(count_mat[,pDNA_names])
+    
+    count_mat <- count_mat %>%
+        mutate(across(!id, ~ ifelse(pDNA_sums == 0, NA, .)))
+
+
     # Transform pDNA counts into long-format data frame
     dna_data <-
         count_mat %>%
@@ -53,9 +59,9 @@ run_mpranalyze <- function(...) {
     # both the ref and alt allele must have at least min_barcodes non-zero counts
     sufficient_barcodes <- dna_data %>%
         group_by(across(!sample & !column & !count)) %>%
-        summarise(count = sum(count)) %>%
+        summarise(count = sum(count, na.rm = T)) %>%
         group_by(across(all_of(c(group, element_variables)))) %>%
-        summarise(non_zeros = sum(count > 0)) %>%
+        summarise(non_zeros = sum(count > 0, na.rm = T)) %>%
         group_by(across(all_of(group))) %>%
         filter(all(non_zeros >= min_barcodes)) %>%
         ungroup

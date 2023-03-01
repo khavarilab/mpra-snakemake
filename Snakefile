@@ -56,6 +56,19 @@ rule all:
     run:
         print("hello world! we did it!")
 
+
+rule all_mpranalyze:
+    input:
+        expand("results/mpranalyze/{analysis}_mpra_results.csv", analysis=config['mpranalyze'].keys())
+    run:
+        print("hello world! we did it!")
+
+rule all_pca:
+    input:
+        expand("results/pca/{method}_{scale}/pca.rds", method=config['dedup_methods'], scale = ['linear', 'log']),
+    run:
+        print("hello world! we did it!")
+
 rule install_mpranalyze:
     output: temp("results/mpranalyze/installed.done")
     conda: "envs/mpranalyze.yaml"
