@@ -136,5 +136,7 @@ snakemake --use-conda --cores 1 -pr
 ```
 
 
+If you collect additional pDNA sequencing data, simply copy the fastqs into the project directory, update the sample sheet, and re-execute the snakemake commands.
+
 
 
