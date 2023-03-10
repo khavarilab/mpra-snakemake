@@ -35,9 +35,7 @@ THREADS = config['threads']
 # Allow users to fix the underlying OS via singularity.
 singularity: "docker://continuumio/miniconda3"
 
-
 # include: "rules/other.smk"
-
 
 wildcard_constraints:
     directory=".+\/",
@@ -46,26 +44,40 @@ wildcard_constraints:
 
 localrules: all, install_mpranalyze
 
+def pca_files(wildcards):
+    if 'pca' in config.keys():
+        f = expand("results/pca/{method}_{scale}/pca.rds", method=config['dedup_methods'], scale = ['linear', 'log'])
+    else:
+        f = []
+    return(f)
+
+def mpranalyze_files(wildcards):
+    if 'mpranalyze' in config.keys():
+        f = expand("results/mpranalyze/{analysis}_mpra_results.csv", analysis=config['mpranalyze'])
+    else:
+        f = []
+    return(f)
+
 rule all:
     input:
         expand("results/counts/mpra_count_table.{method}.csv", method=config['dedup_methods']),
-        expand("results/pca/{method}_{scale}/pca.rds", method=config['dedup_methods'], scale = ['linear', 'log']),
         "results/mpra_reads_stats.csv",
         "results/mpra-qc-report.html",
-        expand("results/mpranalyze/{analysis}_mpra_results.csv", analysis=config['mpranalyze'].keys())
+        mpranalyze_files,
+        pca_files
     run:
         print("hello world! we did it!")
 
 
 rule all_mpranalyze:
     input:
-        expand("results/mpranalyze/{analysis}_mpra_results.csv", analysis=config['mpranalyze'].keys())
+        mpranalyze_files
     run:
         print("hello world! we did it!")
 
 rule all_pca:
     input:
-        expand("results/pca/{method}_{scale}/pca.rds", method=config['dedup_methods'], scale = ['linear', 'log']),
+        pca_files
     run:
         print("hello world! we did it!")
 
