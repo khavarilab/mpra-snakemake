@@ -22,4 +22,6 @@
 !.travis.yml
 !.test
 !.test/*
+!doc
+!doc/*
 .Rproj.user
