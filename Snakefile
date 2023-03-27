@@ -87,7 +87,11 @@ rule install_mpranalyze:
     shell:
         """
         R --vanilla -e 'devtools::install_github("robinmeyers/MPRAnalyze", ref = "random-effects")'
-        touch {output}
+        if [ $? == 0 ]; then
+            touch {output}
+        else
+            exit 1
+        fi
         """
 
 rule pca:
