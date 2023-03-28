@@ -7,4 +7,5 @@ dependencies:
   - r-magrittr
   - r-tidyverse
   - r-devtools
+  - r-xml
   # - bioconductor-mpranalyze
