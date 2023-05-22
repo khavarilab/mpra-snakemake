@@ -82,7 +82,7 @@ rule all_pca:
         print("hello world! we did it!")
 
 rule install_mpranalyze:
-    output: temp("results/mpranalyze/installed.done")
+    output: "results/mpranalyze/installed.done"
     conda: "envs/mpranalyze.yaml"
     shell:
         """
