@@ -8,4 +8,5 @@ dependencies:
   - r-tidyverse
   - r-devtools
   - r-xml
+  - r-lme4
   # - bioconductor-mpranalyze

@@ -307,10 +307,14 @@ do.call(plot_grid, list(pdna_gg, sample_gg))
 barcode_csv <- read_csv(snakemake@config$barcode_csv)
 
 
+
 pDNA_counts <- barcode_counts %>%
-        filter(str_detect(sample, "^pDNA")) %>%
-        left_join(barcode_csv, .) %>%
-        mutate(count = ifelse(is.na(count), 0, count)) 
+    distinct(sample) %>%
+    filter(str_detect(sample, "^pDNA")) %>%
+    cross_join(barcode_csv) %>%
+    left_join(barcode_counts) %>%
+    mutate(count = replace_na(count, 0))
+
 
 
 # if (snakemake@config$pdna_fastq != "") {
@@ -340,13 +344,17 @@ pDNA_counts <- barcode_counts %>%
 ## Distribution of pDNA features
 
 ```{r fig.width=6, fig.height=5}
+message("pdna distribution")
 
-    message("pdna distribution")
+quantiles <- c(0.1, 0.25, 0.5, 0.75, 0.9)
 
-    quantiles <- c(0.1, 0.25, 0.5, 0.75, 0.9)
-    pDNA_quantiles <- quantile(pDNA_counts$count, quantiles)
+for (pdna_sample in unique(pDNA_counts$sample)) {
+    
+    pDNA_sample_counts <- pDNA_counts %>% filter(sample == pdna_sample)
 
-    h_segments <- tibble(x = min(pDNA_counts$count[pDNA_counts$count > 0]), xend = pDNA_quantiles,
+    pDNA_quantiles <- quantile(pDNA_sample_counts$count, quantiles)
+
+    h_segments <- tibble(x = min(pDNA_sample_counts$count[pDNA_sample_counts$count > 0]), xend = pDNA_quantiles,
                          y = quantiles, yend=quantiles)
     v_segments <- tibble(y = 0, yend = quantiles,
                          x = pDNA_quantiles, xend = pDNA_quantiles)
@@ -354,7 +362,7 @@ pDNA_counts <- barcode_counts %>%
     pDNA_quantile_labels <- tibble(x = pDNA_quantiles, y = quantiles,
                                    label = paste0(names(pDNA_quantiles), " = ", round(pDNA_quantiles)))
 
-    pDNA_counts %>% 
+    gg <- pDNA_sample_counts %>% 
         mutate(ecdf = ecdf(count)(count)) %>% 
         filter(count > 0) %>% 
         ggplot(aes(x=count, y=ecdf)) +
@@ -365,9 +373,17 @@ pDNA_counts <- barcode_counts %>%
         geom_line() +
         scale_y_continuous(limits=c(0,1), breaks=pretty_breaks(5)) +
         annotation_logticks(sides='b') +
-        scale_x_log10_pretty(limits = c(min(pDNA_counts$count[pDNA_counts$count > 0]),
-                                        max(pDNA_counts$count))) +
-        labs(x="pDNA feature counts", y="Cumulative fraction")
+        scale_x_log10_pretty(limits = c(min(pDNA_sample_counts$count[pDNA_sample_counts$count > 0])/2,
+                                        max(pDNA_sample_counts$count))) +
+        labs(x="pDNA feature counts", y="Cumulative fraction",
+             title = pdna_sample)
+    print(gg)
+}
+
+    
+
+    
+    
 
 
 if (is.null(samplesheet)) knitr::knit_exit()
