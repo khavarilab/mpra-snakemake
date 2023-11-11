@@ -11,9 +11,7 @@ This is a workflow built in snakemake to process sequencing reads from an MPRA e
 
 ## Usage
 
-### Simple
-
-#### Step 1: Install workflow
+### Step 1: Install workflow
 
 Clone the repo with
 
@@ -34,18 +32,20 @@ conda activate mpra-snakemake
 ```
 
 
-#### Step 2: Configure workflow
+### Step 2: Configure workflow
 
 Configure the workflow according to your needs via editing the file `config.yaml`.
 
-##### Samplesheet
+#### Samplesheet
 
 The pipeline expects a `csv` file path in the `samples:` section of the config. This file must have the following columns:
 
 - `Sample`: sample name to be used in all output files
 - `ID`: fastq file prefix of the sample
 
-##### Barcode/UMI positions
+`Samples` beginning with `pDNA` will be treated as measurements of the plasmid DNA barcode abundances.
+
+#### Barcode/UMI positions
 
 The positions of the MPRA barcode and UMI on the sequencing reads are specified in the config file. There are two components to this specification. The first is the sequencing `unit` (e.g. R1, I2), and the second is the position on that unit described using `pattern` following the `umi-tools` documentation. Lastly the `orientation` of the barcode must be specified as `for` or `rev`.
 
@@ -63,7 +63,12 @@ CCAGAGTGAGTGCAGCTAGCGGGCGTAGCGCTTCATGGCTTTGTGCAGCT
 If you have samples for which the UMI unit differs from what is specified in the config file, you may include a `umi_unit` column in the samplesheet to override the config file for those specific samples.
 
 
-#### Step 3: Commit changes (optional)
+#### MPRAnalyze
+
+
+
+
+### Step 3: Commit changes (optional)
 
 
 Check out a new branch, set it to track a remote branch, and commit changes.
@@ -78,29 +83,27 @@ git commit -m "update config"
 
 Future changes can be ammended to this commit with `git add` and `git commit --ammend`.
 
-
 Following this workflow allows you to easily pull updates from the remote repo with 
 
 ```
 git pull --rebase
 ```
 
-
-#### Step 4: Execute workflow
+### Step 4: Execute workflow
 
 Test your configuration by performing a dry-run via
 
-    snakemake --use-conda -n
+    snakemake --use-conda --conda-frontend mamba -npr
 
 Execute the workflow locally via
 
-    snakemake --use-conda --cores <N>
+    snakemake --use-conda --conda-frontend mamba -pr --cores <N>
 
 using `N` cores (pick a number) or run it in a cluster environment using snakemake profiles via
 
-    snakemake --use-conda --profile slurm --jobs 100
+    snakemake --use-conda --conda-frontend mamba --profile slurm -pr --jobs 100
 
 
 ## Testing
 
-Tests cases are in the subfolder `.test`. They are automtically executed via continuous integration with Travis CI.
+Tests cases are in the subfolder `.test`.
