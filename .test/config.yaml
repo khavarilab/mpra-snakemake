@@ -27,9 +27,9 @@ umi:
 
 dedup_methods: # unique/percentile/cluster/adjacency/directional
   - unique
-  - percentile
-  - cluster
-  - adjacency
+  # - percentile
+  # - cluster
+  # - adjacency
   - directional
 
 pca:

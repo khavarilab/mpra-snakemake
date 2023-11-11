@@ -25,7 +25,7 @@ properties:
     properties:
       unit:
         type: string
-        enum: [R2, I2]
+        enum: [R2, I2, R1I1, R1I2, R2I1, R2I2]
       length:
         type: integer
       end:

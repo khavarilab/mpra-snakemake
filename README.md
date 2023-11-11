@@ -15,16 +15,78 @@ This is a workflow built in snakemake to process sequencing reads from an MPRA e
 
 #### Step 1: Install workflow
 
-If you simply want to use this workflow, download and extract the [latest release](https://github.com/snakemake-workflows/mpra-snakemake/releases).
-If you intend to modify and further extend this workflow or want to work under version control, fork this repository as outlined in [Advanced](#advanced). The latter way is recommended.
+Clone the repo with
 
-In any case, if you use this workflow in a paper, don't forget to give credits to the authors by citing the URL of this repository and, if available, its DOI (see above).
+```
+git clone <repo> <directory>
+```
+
+Install the conda environment with conda (or mamba if installed)
+
+```
+conda env create -f envs/conda.yaml -n mpra-snakemake
+```
+
+and activate
+
+```
+conda activate mpra-snakemake
+```
+
 
 #### Step 2: Configure workflow
 
 Configure the workflow according to your needs via editing the file `config.yaml`.
 
-#### Step 3: Execute workflow
+##### Samplesheet
+
+The pipeline expects a `csv` file path in the `samples:` section of the config. This file must have the following columns:
+
+- `Sample`: sample name to be used in all output files
+- `ID`: fastq file prefix of the sample
+
+##### Barcode/UMI positions
+
+The positions of the MPRA barcode and UMI on the sequencing reads are specified in the config file. There are two components to this specification. The first is the sequencing `unit` (e.g. R1, I2), and the second is the position on that unit described using `pattern` following the `umi-tools` documentation. Lastly the `orientation` of the barcode must be specified as `for` or `rev`.
+
+If the UMI is on an index read, and you do not have a separate fastq file for the index reads (for example if you are using fastqs generated automatically by BaseSpace), you can instead extract the UMI from read header of another fastq file. For example if the UMI is on I2, and the index is listed in the header of R1, you can use `unit:R1I2` in the UMI section of the config file. This words for any combination of `R[12]I[12]`.
+
+
+Example of the index reads listed in the header of `R1`:
+```
+@M02357:602:000000000-CDJPH:1:1101:20977:1920 1:N:0:ATTACTCG+TATAGCCTGTACCTGTGGAC
+CCAGAGTGAGTGCAGCTAGCGGGCGTAGCGCTTCATGGCTTTGTGCAGCT
++
+-8,--CE9,9E<FC,FFA<C@++++8@:C@FF@@,6,9CC@E@F8<,6CC
+```
+
+If you have samples for which the UMI unit differs from what is specified in the config file, you may include a `umi_unit` column in the samplesheet to override the config file for those specific samples.
+
+
+#### Step 3: Commit changes (optional)
+
+
+Check out a new branch, set it to track a remote branch, and commit changes.
+
+```
+git checkout -b config
+git branch -u origin/main
+git add config.yaml samples.csv
+git commit -m "update config"
+
+```
+
+Future changes can be ammended to this commit with `git add` and `git commit --ammend`.
+
+
+Following this workflow allows you to easily pull updates from the remote repo with 
+
+```
+git pull --rebase
+```
+
+
+#### Step 4: Execute workflow
 
 Test your configuration by performing a dry-run via
 
@@ -32,45 +94,11 @@ Test your configuration by performing a dry-run via
 
 Execute the workflow locally via
 
-    snakemake --use-conda --cores $N
+    snakemake --use-conda --cores <N>
 
-using `$N` cores or run it in a cluster environment via
+using `N` cores (pick a number) or run it in a cluster environment using snakemake profiles via
 
-    snakemake --use-conda --cluster qsub --jobs 100
-
-or
-
-    snakemake --use-conda --drmaa --jobs 100
-
-If you not only want to fix the software stack but also the underlying OS, use
-
-    snakemake --use-conda --use-singularity
-
-in combination with any of the modes above.
-See the [Snakemake documentation](https://snakemake.readthedocs.io/en/stable/executable.html) for further details.
-
-# Step 4: Investigate results
-
-After successful execution, you can create a self-contained interactive HTML report with all results via:
-
-    snakemake --report report.html
-
-This report can, e.g., be forwarded to your collaborators.
-
-### Advanced
-
-The following recipe provides established best practices for running and extending this workflow in a reproducible way.
-
-1. [Fork](https://help.github.com/en/articles/fork-a-repo) the repo to a personal or lab account.
-2. [Clone](https://help.github.com/en/articles/cloning-a-repository) the fork to the desired working directory for the concrete project/run on your machine.
-3. [Create a new branch](https://git-scm.com/docs/gittutorial#_managing_branches) (the project-branch) within the clone and switch to it. The branch will contain any project-specific modifications (e.g. to configuration, but also to code).
-4. Modify the config, and any necessary sheets (and probably the workflow) as needed.
-5. Commit any changes and push the project-branch to your fork on github.
-6. Run the analysis.
-7. Optional: Merge back any valuable and generalizable changes to the [upstream repo](https://github.com/snakemake-workflows/mpra-snakemake) via a [**pull request**](https://help.github.com/en/articles/creating-a-pull-request). This would be **greatly appreciated**.
-8. Optional: Push results (plots/tables) to the remote branch on your fork.
-9. Optional: Create a self-contained workflow archive for publication along with the paper (snakemake --archive).
-10. Optional: Delete the local clone/workdir to free space.
+    snakemake --use-conda --profile slurm --jobs 100
 
 
 ## Testing

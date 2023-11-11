@@ -217,6 +217,65 @@ rule combine_counts:
 #         "{input.read1} {output}"
 
 
+def get_umi_unit(wildcards):
+    if ("umi_unit" in samples and not pd.isna(samples[(samples.Sample == wildcards.sample)].umi_unit.iat[0])):
+        umi_unit = samples[(samples.Sample == wildcards.sample)].umi_unit.iat[0]
+    else:
+        umi_unit = config['umi']['unit']
+    return(umi_unit)
+
+
+def get_fastq_for_index(wildcards):
+
+    fastq_id = samples[(samples.Sample == wildcards.sample)].ID.iat[0]
+    
+    umi_unit = get_umi_unit(wildcards)
+    read_unit = re.search(r"(R[12])(I[12])", umi_unit).group(1)
+
+    fq = list(filter(re.compile("^" + config['fastqs'] + "/" + fastq_id + "(_S[0-9]+)?(_L[0-9]+)?_" + read_unit + "(_001)?\.fastq\.gz$").search, 
+        glob.glob(os.path.join(config['fastqs'], "*.fastq.gz"), recursive=True)))
+    
+    if len(fq) == 0:
+        raise ValueError(fastq_id + " has no matching input fastq file")
+
+    return (fq)
+
+
+rule extract_index:
+    input: get_fastq_for_index
+    output: "reads/index/{sample}_{unit}.fastq.gz"
+    params:
+        umi_unit = get_umi_unit
+    run:
+        import gzip
+        from Bio import SeqIO
+
+        def make_index_fastq(input_file, output_file, index):
+            
+            with gzip.open(input_file, "rt") as input_handle, gzip.open(output_file, "wt") as output_handle:
+                for record in SeqIO.parse(input_handle, "fastq"):
+                
+                    index_match = re.search(r"([ACGTN]+)(?:\+([ACGTN]+))?$", record.description)
+                    
+                    if index == "I1":
+                        index_seq = index_match.group(1)
+                    if index == "I2":
+                        index_seq = index_match.group(2)
+
+                    index_quality_scores = [40] * len(index_seq)
+
+                    # Create a new SeqRecord with the sequence and quality scores
+                    index_record = SeqRecord(Seq(index_seq), id=record.id, name=record.name, description=record.description)
+
+                    # Set the quality scores in the letter_annotations dictionary
+                    index_record.letter_annotations["phred_quality"] = index_quality_scores
+
+                    SeqIO.write(index_record, output_handle, "fastq")
+
+        index = re.search(r"(R[12])(I[12])", params.umi_unit).group(2)
+        
+        make_index_fastq(str(input), str(output), index)
+
 
 def get_fastqs(wildcards):
     fastq_id = samples[(samples.Sample == wildcards.sample)].ID.iat[0]
@@ -224,15 +283,21 @@ def get_fastqs(wildcards):
 
     r1 = list(filter(re.compile("^" + config['fastqs'] + "/" + fastq_id + "(_S[0-9]+)?(_L[0-9]+)?_" + config['barcode']['unit'] + "(_001)?\.fastq\.gz$").search, 
         glob.glob(os.path.join(config['fastqs'], "*.fastq.gz"), recursive=True)))
-    r2 = list(filter(re.compile("^" + config['fastqs'] + "/" + fastq_id + "(_S[0-9]+)?(_L[0-9]+)?_" + config['umi']['unit'] + "(_001)?\.fastq\.gz$").search, 
-        glob.glob(os.path.join(config['fastqs'], "*.fastq.gz"), recursive=True)))
+    
+    umi_unit = get_umi_unit(wildcards)
 
+    if re.match(r"R[12]I[12]", umi_unit):
+        r2 = [os.path.join("reads/index/", wildcards.sample + "_" + umi_unit + ".fastq.gz")]
+    else:
+        r2 = list(filter(re.compile("^" + config['fastqs'] + "/" + fastq_id + "(_S[0-9]+)?(_L[0-9]+)?_" + umi_unit + "(_001)?\.fastq\.gz$").search, 
+            glob.glob(os.path.join(config['fastqs'], "*.fastq.gz"), recursive=True)))
 
     if len(r1) == 0:
         raise ValueError(fastq_id + " has no matching input fastq file")
     if len(r1) != len(r2):
         raise ValueError(fastq_id + " has different numbers of R1 and R2 fastq files")
     return {"read1": sorted(r1), "read2": sorted(r2)}
+
 
 rule extract_umi_and_trim:
     input: unpack(get_fastqs)
