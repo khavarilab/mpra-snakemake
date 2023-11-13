@@ -65,7 +65,36 @@ If you have samples for which the UMI unit differs from what is specified in the
 
 #### MPRAnalyze
 
-Documentation in progress
+
+Comment out the `pca` and `mpranalyze` config blocks if only running pDNA cloning QC samples.
+
+```
+mpranalyze:
+  my: #
+    threads: 8 # cpus used to run MPRAnalyze
+    umi_method: directional # which UMI deduplication method to use for counts
+    min_barcodes: 5 # minimum number of barcodes with non-zero counts that must be present to analyze group
+    sample_csv: samples.csv # sample metadata file with sample variables
+    element_csv: elements.csv # element metadata sheet with element variables
+    element_group: element_group # which element variable should be used to group barcodes (one test is run per group)
+    element_variables: # list of element variables used in test design
+      - allele
+    sample_id: Sample # column name in samples_csv listing the sample ID
+    sample_variables: $ list of sample variables used in test design
+      - timepoint
+    variable_levels: # lists of factor levels (first will be used as reference level) per variable
+      allele:
+        - ref
+        - alt
+      timepoint:
+        - D0
+        - D3
+        - D6
+    dna_design: "~ barcode" # dna design formula
+    rna_design: "~ timepoint + allele + timepoint:allele" # rna design formula
+    reduced_design: "~ timepoint + allele" # formula of reduced rna design
+    force_nested: True # use caution if False
+```
 
 
 ### Step 3: Commit changes (optional)
