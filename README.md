@@ -70,7 +70,7 @@ Comment out the `pca` and `mpranalyze` config blocks if only running pDNA clonin
 
 ```
 mpranalyze:
-  my: #
+  interaction: # used to name the output directory. Add additional config blocks to run more tests.
     threads: 8 # cpus used to run MPRAnalyze
     umi_method: directional # which UMI deduplication method to use for counts
     min_barcodes: 5 # minimum number of barcodes with non-zero counts that must be present to analyze group
