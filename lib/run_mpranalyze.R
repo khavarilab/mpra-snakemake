@@ -34,6 +34,18 @@ run_mpranalyze <- function(count_mat,
             paste(setdiff(names(variable_levels), c(colnames(element_metadata), colnames(sample_metadata)))))
     }
 
+    for (variable_name in names(variable_levels)) {
+        if ((!variable_name %in% element_variables) && (!all(variable_levels[[variable_name]] %in% sample_metadata[[variable_name]]))) {
+            stop("Error: variable levels not found in sample metadata: ",
+                paste(setdiff(variable_levels[[variable_name]], sample_metadata[[variable_name]])))
+        }
+        if ((variable_name %in% element_variables) && !all(variable_levels[[variable_name]] %in% element_metadata[[variable_name]])) {
+            stop("Error: variable levels not found in element metadata: ",
+                paste(setdiff(variable_levels[[variable_name]], element_metadata[[variable_name]])))
+        }
+    }
+
+
     if (! "id" %in% names(element_metadata)) {
         stop("Error: id must be a column name in element metadata")
     }
