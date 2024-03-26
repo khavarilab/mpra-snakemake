@@ -4,12 +4,18 @@ library(tidyverse)
 
 counts <- read_csv(snakemake@input$count)
 
-count_vst <- counts %>%
+
+counts_mat <- counts %>%
   as.data.frame() %>%
   set_rownames(.$id) %>%
   select(!id) %>%
-  as.matrix() %>%
-  DESeq2::vst()
+  as.matrix()
+
+count_vst <- 
+  DESeq2::vst(counts_mat)
+
+counts_norm <- 
+  apply(counts_mat, 2, \(x) log(x+1) - log(sum(x)))
 
 activity_vst <- count_vst %>%
   as_tibble(rownames = "id") %>%
@@ -17,7 +23,15 @@ activity_vst <- count_vst %>%
   mutate(across(!id & !starts_with("pDNA"), ~ . - pDNA)) %>%
   select(id, !starts_with("pDNA"))
 
-write_csv(activity_vst, snakemake@output$activity)
+activity_norm <- counts_norm %>%
+  as_tibble(rownames = "id") %>%
+  mutate(pDNA = rowMeans(across(starts_with("pDNA")))) %>%
+  mutate(across(!id & !starts_with("pDNA"), ~ . - pDNA)) %>%
+  select(id, !starts_with("pDNA"))
+
+
+write_csv(activity_norm, snakemake@output$activity)
+write_csv(activity_vst, snakemake@output$activity_vst)
 
 
 

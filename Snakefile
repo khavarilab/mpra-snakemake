@@ -108,7 +108,8 @@ rule activity_table:
     input:
         counts = "results/counts/mpra_count_table.{method}.csv"
     output:
-        activity = "results/counts/mpra_activity_table.{method}.csv"
+        activity = "results/counts/mpra_activity_table.{method}.csv",
+        activity_vst = "results/counts/mpra_activity_table.vst.{method}.csv"
     conda: "envs/pca.yaml"
     script: "scripts/activity_table.R"
 
